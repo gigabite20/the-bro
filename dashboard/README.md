@@ -289,7 +289,7 @@ The protocol has a version. If game and dashboard do not fit together, START MAT
 python3 tests/run_all.py                    # everything that this computer can run
 python3 tests/test_dashboard.py --no-game   # 15 seconds: cards, keys, limits, setups
 python3 tests/test_dashboard.py             # with the game, about 3 minutes: also the page and matches; opens the game window for a moment
-python3 tests/test_matrix.py                # with the game, 5 to 10 minutes: every scenario, role, win condition and mode, and each recording replayed
+python3 tests/test_matrix.py                # with the game, 10 to 15 minutes: every scenario, role, win condition and mode, and each recording replayed
 python3 tests/test_matrix.py --soak 60      # with the game, one hour of matches back to back
 python3 tests/test_with_fake_game.py        # whole matches in the stand-in world
 python3 tests/test_contract.py              # agent kit, dashboard, scenarios and documents against the schema, and the game when it is there

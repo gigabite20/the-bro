@@ -43,7 +43,7 @@ def cells():
         'chase preset': dict(play='chase', speed=2, reasons=ends),
         'free roam preset': dict(play='free_roam', speed=8, result=DRAW, reasons={'time_limit'}),
         'build race preset': dict(play='build_race', speed=3, reasons={'build_first'}),
-        'city builders preset': dict(play='city_builders', speed=8, result=WON + '|' + DRAW, reasons={'time_limit'}, seconds=600),
+        'city builders preset': dict(play='city_builders', speed=8, result=WON + '|' + DRAW, reasons={'time_limit'}, seconds=900),
         'stop, 1v1': dict(play=lambda: match_of(['gang'], ['robber'], {'type': 'stop'}, STREET, SIGHT, traffic_safe=True), speed=2, reasons={'stopped'}),
         'survive, 1v8, own model': dict(play=lambda: own(match_of(['runner'], ['police'] * 5 + ['gang', 'worker', 'tourist'], {'type': 'survive', 'time': 25, 'team': 'team_a'},
                                                                  'PINEFORD', 'WESTHAVEN'), B8='valid'), result=r'WINNER: TEAM A · .+', reasons={'survive'}, models=('valid', 'play')),
@@ -81,7 +81,7 @@ def replay(path):
     """the recording again, without models: (states that agree, all states, its scenario_end)"""
     again = path + '.again'
     p = subprocess.run([GAME, '--headless', '--fast', '--size', '320x180', '--cns-replay', path, '--cns-log', again, '--save-inputs', os.devnull],
-                       env=dict(os.environ, BRO_SAVE_DIR=os.path.dirname(path)), capture_output=True, text=True, timeout=280)
+                       env=dict(os.environ, BRO_SAVE_DIR=os.path.dirname(path)), capture_output=True, text=True, timeout=900)      # that of a match of 15 minutes needs 5 on a busy computer
     said = re.search(r'replay: (\d+) of (\d+) states', p.stderr)
     assert p.returncode == 0 and (said or 'too short' in p.stderr), (p.returncode, p.stderr[-400:])
     with open(again, encoding='utf-8') as f:
@@ -130,12 +130,14 @@ def play(name, cell):
     did = {r.get('unit') for r in rows if r['type'] == 'agent' and r['kind'] in ('ACT', 'AUTO')}
     assert {a['id'] for a in players} <= did, 'did nothing: %s' % sorted({a['id'] for a in players} - did)
     assert not cell.get('officers') or any(r['type'] == 'arrest' and r['id'].startswith('cop') for r in rows), 'the police of the game arrested nobody'
+    started = time.time()
     same, states, again = replay(path)
+    again_took = time.time() - started
     assert same == states and (states or end['t'] < 5) and again and {k: again[k] for k in ('winner', 'reason', 'scores')} == {k: end[k] for k in ('winner', 'reason', 'scores')}, (same, states, again, end)
     count = [sum(setups.side_of(a['id']) == s for a in players) for s in 'AB']
     return {'name': name, 'size': '%dv%d' % tuple(count), 'win': rows[0]['scenario']['win']['type'], 'roles': sorted({a['role'] for a in rows[0]['scenario']['agents']}),
             'mode': 'step' if rows[0]['scenario']['step'] else 'realtime', 'models': ' v '.join(models) + (' + own' if any('model' in a for a in players) else ''),
-            'preset': setup if isinstance(setup, str) else '', 'result': m['result'], 'reason': end['reason'], 'clock': m['clock'], 'took': round(took), 'states': '%d/%d' % (same, states)}
+            'preset': setup if isinstance(setup, str) else '', 'result': m['result'], 'reason': end['reason'], 'clock': m['clock'], 'took': round(took), 'states': '%d/%d in %d s' % (same, states, again_took)}
 
 
 def missing(done):
