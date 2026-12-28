@@ -1,0 +1,24 @@
+{
+  "name": "chase",
+  "seed": 1,
+  "time_limit": 600,
+  "traffic_safe": true,
+  "goal": "The runner drives to the escape point; police intercept.",
+  "escape_point": [-3500, -4600],
+  "agents": [
+    {"id": "A1", "role": "runner", "team": "runner", "spawn": [-4589, -4595]},
+    {"id": "B1", "role": "police", "team": "police", "spawn": [-3859, -4599]},
+    {"id": "B2", "role": "police", "team": "police", "spawn": [-3500, -4590]}
+  ],
+  "vehicles": [
+    {"id": "runner_car", "model": "compact", "spawn": [-4608, -4608], "yaw": 0},
+    {"id": "patrol", "model": "cop", "spawn": [-3900, -4600], "yaw": 180}
+  ],
+  "title": "CHASE",
+  "order": 2,
+  "sides": ["RUNNER", "POLICE"],
+  "tasks": [
+    "Take the car next to you and drive to the escape point. Avoid the police.",
+    "The runner is heading for the escape point. Take the patrol car, intercept and arrest."
+  ]
+}

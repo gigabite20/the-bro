@@ -1,0 +1,27 @@
+{
+  "name": "robbery",
+  "seed": 1,
+  "time_limit": 600,
+  "traffic_safe": true,
+  "goal": "The crew robs a shop and reaches the escape point; police arrest them.",
+  "escape_point": [-316, 183],
+  "agents": [
+    {"id": "A1", "role": "criminal", "team": "criminals", "spawn": [-268, -114]},
+    {"id": "A2", "role": "criminal", "team": "criminals", "spawn": [-272, -118]},
+    {"id": "B1", "role": "police", "team": "police", "spawn": [-130, -110]},
+    {"id": "B2", "role": "police", "team": "police", "spawn": [-130, -118]},
+    {"id": "B3", "role": "police", "team": "police", "spawn": [-126, -114]},
+    {"id": "shop1", "role": "shopkeeper", "team": "civilian", "spawn": [-300, -170]},
+    {"id": "w1", "role": "witness", "team": "civilian", "spawn": [-264, -150]}
+  ],
+  "vehicles": [
+    {"id": "getaway", "model": "sedan", "spawn": [-268, -183], "yaw": 90}
+  ],
+  "title": "ROBBERY",
+  "order": 1,
+  "sides": ["CREW", "POLICE"],
+  "tasks": [
+    "Rob the nearest shop, then get to the escape point before the police stop you.",
+    "Stop the crew. Use witnesses and backup, and arrest them before they escape."
+  ]
+}

@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright 2026 gigabite20
+     Design B (design/cns-dashboard-design-B.html) with live data from server.py. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CNS Team Arena</title>
+</head>
+<body>
+<style>
+body{margin:0;background:#050505}
+a{color:#FF7A1A}a:hover{color:#FFA25C}
+input,textarea,select,button{font-family:inherit}
+input::placeholder,textarea::placeholder{color:#6B6B6B}
+button:disabled{opacity:.55;cursor:default!important}
+:focus-visible{outline:2px solid #F2F2F2;outline-offset:2px}
+[hidden]{display:none!important}
+#arLog{scrollbar-color:#333333 #000000;scrollbar-width:thin}
+#arLog li{border-left:3px solid #737373;padding-left:10px;overflow-wrap:anywhere}
+#arLog li span:first-child{color:#737373}
+#arLog li.A{border-color:#FF7A1A}#arLog li.B{border-color:#2F7DFF}#arLog li.ERROR{border-color:#EF4444}
+.card{border:1px solid #262626;background:#0B0B0B;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card h2{margin:0 0 4px;font-family:'Chakra Petch',sans-serif;font-size:16px;letter-spacing:.08em}
+.card label{font-size:11px;color:#A3A3A3}
+.card input,.card select,.card textarea{box-sizing:border-box;width:100%;min-height:40px;background:#050505;color:#F2F2F2;border:1px solid #333333;padding:0 10px;font-size:13px}
+.card textarea{padding:8px 10px;line-height:1.5;resize:vertical}
+.card .custom{display:flex;flex-direction:column;gap:8px;border-left:2px solid #333333;padding-left:10px}
+.card .row{display:flex;gap:0}
+.card .hint{font-size:11px;line-height:1.4;color:#A3A3A3;overflow-wrap:anywhere}
+.card input.url{font-size:12px;text-overflow:ellipsis}
+.keyline{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+.keyline button,#suPage .keyline button{flex:none;min-height:26px;padding:0 8px;border:1px solid #333333;background:transparent;color:#D4D4D4;font-size:11px;cursor:pointer}
+.offer{border:1px solid #FFB454;background:#1C1204;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:12px;line-height:1.5;color:#F2F2F2}.offer[hidden]{display:none}.offer div{display:flex;flex-wrap:wrap;gap:6px}
+.offer button,#suPage .offer button{min-height:32px;padding:0 10px;border:1px solid #FFB454;background:transparent;color:#FFB454;font-weight:600;font-size:11px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}.offer button.main,#suPage .offer button.main{border:0;background:#FFB454;color:#1C1204}
+.card .hint.good{color:#4ADE80}.card .hint.bad{color:#F87171}
+#suPage{min-height:100vh;box-sizing:border-box;background:#050505;color:#F2F2F2;font-family:'IBM Plex Mono',monospace;padding:18px;display:flex;flex-direction:column;gap:14px}
+#suPage label{font-size:11px;color:#A3A3A3}
+#suPage input,#suPage select,#suPage textarea{box-sizing:border-box;width:100%;min-width:0;min-height:36px;background:#050505;color:#F2F2F2;border:1px solid #333333;padding:0 8px;font-size:12px}
+#suPage input[type=checkbox]{width:auto;min-height:0}
+#suPage textarea{padding:8px;line-height:1.5;resize:vertical}
+#suPage button{min-height:36px;padding:0 12px;border:1px solid #333333;background:#141414;color:#D4D4D4;font-size:12px;cursor:pointer}
+#suPage button.main{border:0;background:#F2F2F2;color:#050505;font-weight:700}
+#suPage button[aria-pressed=true]{background:#F2F2F2;color:#050505;font-weight:600}
+#suGrid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(420px,1.5fr) minmax(300px,1fr);gap:14px;align-items:start}
+@media(max-width:1100px){#suGrid{grid-template-columns:1fr}}
+.side{border:1px solid var(--c);background:#0B0B0B;display:flex;flex-direction:column}
+.side.A{--c:#FF7A1A;--t:#FFA25C;--d:#140800}.side.B{--c:#2F7DFF;--t:#8FB8FF;--d:#00122E}.side.N{--c:#333333;--t:#D4D4D4;--d:#F2F2F2}
+.side>h2{margin:0;background:var(--c);color:var(--d);font-family:'Chakra Petch',sans-serif;font-size:16px;letter-spacing:.08em;padding:8px 12px}
+.side .in{padding:12px;display:flex;flex-direction:column;gap:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair>div,.stack{display:flex;flex-direction:column;gap:4px;min-width:0}
+.step{display:flex}.step input{text-align:center;border-left:0!important;border-right:0!important}.step button{flex:0 0 40px;font-size:16px!important}
+.man{border:1px solid #262626;padding:8px;display:flex;flex-direction:column;gap:8px}
+.man .top{display:flex;align-items:center;gap:8px}.man .top b{flex:0 0 30px;font-size:12px;color:var(--t)}
+.man .top select{flex:1}
+.icon{flex:0 0 22px;width:22px;height:22px;fill:var(--c)}.N .icon{fill:#A3A3A3}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid #262626}
+.chips button{display:flex;align-items:center;gap:6px;max-width:100%;min-height:32px;padding:0 8px;border:1px solid #262626;background:#141414;color:#D4D4D4;font-size:11px;cursor:pointer}
+.chips button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips button.out{opacity:.45;text-decoration:line-through}.chips button[aria-pressed=true]{border-color:#F2F2F2}
+.chips .icon{flex-basis:16px;width:16px;height:16px}
+#suMap{display:block;width:100%;aspect-ratio:1;background:#0D1B2A;cursor:crosshair;touch-action:none}
+#arLog li.AUTO b{color:#A3A3A3}#arLog li.NOTE b{color:#FFB454}#suPage .tick{display:flex;gap:10px;align-items:center;min-height:36px;font-size:12px;line-height:1.5;color:#D4D4D4;letter-spacing:0;cursor:pointer}#suPage .tick input{width:18px;height:18px;min-height:0;flex:0 0 18px;margin:0;accent-color:#FF7A1A}#suPage .tick b{color:#F2F2F2;margin-right:6px}
+#arLog li.A.ACT b{color:#FFA25C}#arLog li.B.ACT b{color:#8FB8FF}#arLog li b{font-weight:400}
+#arLog li.BUY b,#arLog li.DELIVER b,#arLog li.BUILD b{color:#FACC15}
+#arBuild{border:1px solid #262626;background:#0B0B0B;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}#arBuild[hidden]{display:none}
+.site{padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:11px;line-height:1.5;color:#D4D4D4;min-width:0}.site.A{--c:#FF7A1A;--t:#FFA25C}.site.B{--c:#2F7DFF;--t:#8FB8FF}
+.site h2{margin:0;font-size:12px;letter-spacing:.1em;color:var(--t)}.site span{overflow-wrap:anywhere}
+.site button{display:block;width:100%;text-align:left;border:1px solid #262626;background:#141414;color:#F2F2F2;padding:6px 8px;font-size:11px;line-height:1.5;cursor:pointer}.site button[aria-pressed=true]{border-color:#F2F2F2}
+.site i{display:block;height:6px;margin:4px 0;background:#262626}.site i u{display:block;height:6px;background:var(--c)}.site button.done i u{background:#4ADE80}
+#arSmall{display:block;width:100%;aspect-ratio:4/3;background:#0D1B2A}
+#suWorks{display:flex;flex-direction:column;gap:8px}#suWorks[hidden]{display:none}#suWorks .chips{padding:0;border:0}#suWorks .chips button{min-height:32px}#suWorks .chips .A{border-color:#FF7A1A}#suWorks .chips .B{border-color:#2F7DFF}
+</style>
+<div style="min-height: 100vh; box-sizing: border-box; background: #050505; color: #F2F2F2; font-family: 'IBM Plex Mono', monospace; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; border: 1px solid #262626">
+<div style="flex: 1 1 260px; padding: 12px 16px; background: #FF7A1A; color: #140800; display: flex; flex-direction: column; justify-content: center">
+<span id="arNameA" style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em">TEAM A · CREW</span>
+<span style="font-family: 'Chakra Petch', sans-serif; font-size: 22px; font-weight: 700" id="arScoreA">$0 · 0 ACTIONS</span>
+</div>
+<div style="flex: 2 1 320px; padding: 10px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<h1 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 26px; letter-spacing: 0.14em">THE BRO · CNS ARENA</h1>
+<span style="font-size: 12px; color: #A3A3A3"><span id="arMatch">NO MATCH</span> · <span id="arRec" style="color: #EF4444">● REC</span></span>
+</div>
+<div style="flex: 1 1 260px; padding: 12px 16px; background: #2F7DFF; color: #00122E; display: flex; flex-direction: column; justify-content: center; text-align: right">
+<span id="arNameB" style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em">TEAM B · POLICE</span>
+<span style="font-family: 'Chakra Petch', sans-serif; font-size: 22px; font-weight: 700" id="arScoreB">0 ARRESTS · 0 ACTIONS</span>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch">
+
+<main style="flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<section aria-label="Game view" id="arGame" tabindex="-1" style="position: relative; overflow: hidden; border: 1px solid #262626; background: #0B0B0B; aspect-ratio: 16 / 9">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true">
+<rect width="1600" height="900" fill="#0D0D0D"></rect>
+<g stroke="#1A1A1A" stroke-width="1"><path d="M0 100H1600M0 200H1600M0 300H1600M0 400H1600M0 500H1600M0 600H1600M0 700H1600M0 800H1600"></path><path d="M100 0V900M200 0V900M300 0V900M400 0V900M500 0V900M600 0V900M700 0V900M800 0V900M900 0V900M1000 0V900M1100 0V900M1200 0V900M1300 0V900M1400 0V900M1500 0V900"></path></g>
+</svg>
+<canvas id="arView" width="1280" height="720" role="img" aria-label="Live game view" hidden style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></canvas>
+<div id="arNote" role="status" style="position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 0 24px; font-size: 13px; line-height: 1.6; color: #A3A3A3; pointer-events: none"></div>
+<div style="position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 10px 12px; font-size: 12px; pointer-events: none">
+<span id="arLive" style="background: #141414; color: #A3A3A3; font-weight: 600; padding: 4px 8px">OFF AIR</span>
+<span id="arHeat" style="background: #0B0B0B; border: 1px solid #FACC15; color: #FACC15; padding: 4px 8px">HEAT 0/5</span>
+</div>
+<div style="position: absolute; bottom: 0; left: 0; display: flex; flex-wrap: wrap">
+<button data-cam="A" style="min-height: 40px; padding: 0 14px; border: 0; background: #141414; color: #D4D4D4; font-size: 12px; cursor: pointer">CAM: A1</button>
+<button data-cam="B" style="min-height: 40px; padding: 0 14px; border: 0; background: #141414; color: #D4D4D4; font-size: 12px; cursor: pointer">CAM: B2</button>
+<button data-cam="free" title="Drag the picture to look around. W A S D or arrow keys move, Q and E go down and up, the wheel moves ahead." style="min-height: 40px; padding: 0 14px; border: 0; background: #141414; color: #D4D4D4; font-size: 12px; cursor: pointer">FREE</button>
+<button data-cam="map" style="min-height: 40px; padding: 0 14px; border: 0; background: #141414; color: #D4D4D4; font-size: 12px; cursor: pointer">MAP</button>
+<button data-cam="plot" hidden title="The building plots of this match, one after the other" style="min-height: 40px; padding: 0 14px; border: 0; background: #141414; color: #D4D4D4; font-size: 12px; cursor: pointer">CAM: PLOT</button>
+</div>
+</section>
+<section id="arBuild" aria-label="Building" hidden>
+<div class="site A" id="arSiteA"></div>
+<div class="site"><h2>PLOTS</h2><canvas id="arSmall" width="480" height="360" role="img" aria-label="Small map with the plots, the builder's yard and the characters"></canvas></div>
+<div class="site B" id="arSiteB"></div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px">
+<section style="border: 1px solid #FF7A1A; background: #0B0B0B; display: flex; flex-direction: column">
+<label for="arTaskA" style="background: #FF7A1A; color: #140800; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; padding: 6px 12px">TASK · TEAM A</label>
+<textarea id="arTaskA" rows="3" style="resize: vertical; background: transparent; color: #F2F2F2; border: 0; padding: 12px; font-size: 13px; line-height: 1.5" maxlength="2000" spellcheck="false"></textarea>
+<div style="display: flex; align-items: stretch; border-top: 1px solid #262626">
+<button id="arRunA" style="min-height: 44px; padding: 0 18px; border: 0; background: #FF7A1A; color: #140800; font-weight: 700; font-size: 13px; cursor: pointer">RUN ▶</button>
+<div style="flex: 1; min-width: 0; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 6px"><span id="arActA" style="font-size: 11px; color: #D4D4D4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">READY</span><div style="height: 4px; background: #262626"><div id="arBarA" style="width: 0%; height: 4px; background: #FF7A1A"></div></div></div>
+</div>
+<div class="chips side A" id="arCrewA" role="group" aria-label="Characters of TEAM A" style="border-width: 1px 0 0; border-color: #262626; flex-direction: row"></div>
+</section>
+<section style="border: 1px solid #2F7DFF; background: #0B0B0B; display: flex; flex-direction: column">
+<label for="arTaskB" style="background: #2F7DFF; color: #00122E; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; padding: 6px 12px">TASK · TEAM B</label>
+<textarea id="arTaskB" rows="3" style="resize: vertical; background: transparent; color: #F2F2F2; border: 0; padding: 12px; font-size: 13px; line-height: 1.5" maxlength="2000" spellcheck="false"></textarea>
+<div style="display: flex; align-items: stretch; border-top: 1px solid #262626">
+<button id="arRunB" style="min-height: 44px; padding: 0 18px; border: 0; background: #2F7DFF; color: #00122E; font-weight: 700; font-size: 13px; cursor: pointer">RUN ▶</button>
+<div style="flex: 1; min-width: 0; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 6px"><span id="arActB" style="font-size: 11px; color: #D4D4D4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">READY</span><div style="height: 4px; background: #262626"><div id="arBarB" style="width: 0%; height: 4px; background: #2F7DFF"></div></div></div>
+</div>
+<div class="chips side B" id="arCrewB" role="group" aria-label="Characters of TEAM B" style="border-width: 1px 0 0; border-color: #262626; flex-direction: row"></div>
+</section>
+</div>
+</main>
+
+<aside style="flex: 1 1 280px; min-width: 0; max-width: 340px; display: flex; flex-direction: column; gap: 14px">
+<section class="card" id="arCardA">
+<h2 style="color: #FF7A1A">TEAM A · MODEL</h2>
+<label for="arProvA">PROVIDER</label>
+<select id="arProvA"></select>
+<label for="arUrlA">BASE URL</label>
+<input id="arUrlA" class="url" type="text" autocomplete="off" spellcheck="false" placeholder="https://models.example/v1">
+<div class="custom" id="arCustomA" hidden>
+<label for="arApiA">API FORMAT</label>
+<select id="arApiA"><option value="openai">OpenAI-compatible (/chat/completions)</option><option value="anthropic">Anthropic (/messages)</option><option value="gemini">Gemini (:generateContent)</option></select>
+<label for="arAuthA">LOGIN FORMAT</label>
+<select id="arAuthA"><option value="bearer">Bearer + key</option><option value="x-api-key">x-api-key: the key alone</option><option value="none">None</option></select>
+<label for="arAuthNameA">LOGIN HEADER NAME</label>
+<input id="arAuthNameA" type="text" autocomplete="off" spellcheck="false" placeholder="Authorization">
+<label for="arExtraA">EXTRA HEADERS (OPTIONAL)</label>
+<textarea id="arExtraA" rows="2" autocomplete="off" spellcheck="false" placeholder="Name: value, one per line"></textarea>
+</div>
+<label for="arKeyA">API KEY</label>
+<input id="arKeyA" type="password" placeholder="Paste API key" autocomplete="new-password" data-1p-ignore data-lpignore="true" data-bwignore spellcheck="false">
+<div class="keyline"><span id="arKeyEndA" class="hint"></span><button id="arClearA" type="button" hidden>CLEAR KEY</button></div>
+<label for="arModelA">MODEL</label>
+<select id="arPickA" aria-label="Models of this provider" hidden></select>
+<div class="row"><input id="arModelA" type="text" autocomplete="off" spellcheck="false" style="flex: 1; min-width: 0">
+<button id="arTestA" title="Ask the provider for its list of models" style="min-height: 40px; padding: 0 14px; border: 1px solid #FF7A1A; background: transparent; color: #FF7A1A; font-weight: 700; font-size: 12px; cursor: pointer">TEST</button></div>
+<span id="arHintA" class="hint" role="status" hidden></span>
+<div style="display: flex; gap: 0; margin-top: 6px">
+<button id="arConnA" style="min-height: 40px; padding: 0 16px; border: 0; background: #FF7A1A; color: #140800; font-weight: 700; font-size: 12px; cursor: pointer">RUN</button>
+<span id="arStateA" role="status" style="flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 10px; font-size: 11px; background: #141414; color: #A3A3A3">OFFLINE</span>
+</div>
+</section>
+<section class="card" id="arCardB">
+<h2 style="color: #5C9BFF">TEAM B · MODEL</h2>
+<label for="arProvB">PROVIDER</label>
+<select id="arProvB"></select>
+<label for="arUrlB">BASE URL</label>
+<input id="arUrlB" class="url" type="text" autocomplete="off" spellcheck="false" placeholder="https://models.example/v1">
+<div class="custom" id="arCustomB" hidden>
+<label for="arApiB">API FORMAT</label>
+<select id="arApiB"><option value="openai">OpenAI-compatible (/chat/completions)</option><option value="anthropic">Anthropic (/messages)</option><option value="gemini">Gemini (:generateContent)</option></select>
+<label for="arAuthB">LOGIN FORMAT</label>
+<select id="arAuthB"><option value="bearer">Bearer + key</option><option value="x-api-key">x-api-key: the key alone</option><option value="none">None</option></select>
+<label for="arAuthNameB">LOGIN HEADER NAME</label>
+<input id="arAuthNameB" type="text" autocomplete="off" spellcheck="false" placeholder="Authorization">
+<label for="arExtraB">EXTRA HEADERS (OPTIONAL)</label>
+<textarea id="arExtraB" rows="2" autocomplete="off" spellcheck="false" placeholder="Name: value, one per line"></textarea>
+</div>
+<label for="arKeyB">API KEY</label>
+<input id="arKeyB" type="password" placeholder="Paste API key" autocomplete="new-password" data-1p-ignore data-lpignore="true" data-bwignore spellcheck="false">
+<div class="keyline"><span id="arKeyEndB" class="hint"></span><button id="arClearB" type="button" hidden>CLEAR KEY</button></div>
+<label for="arModelB">MODEL</label>
+<select id="arPickB" aria-label="Models of this provider" hidden></select>
+<div class="row"><input id="arModelB" type="text" autocomplete="off" spellcheck="false" style="flex: 1; min-width: 0">
+<button id="arTestB" title="Ask the provider for its list of models" style="min-height: 40px; padding: 0 14px; border: 1px solid #2F7DFF; background: transparent; color: #5C9BFF; font-weight: 700; font-size: 12px; cursor: pointer">TEST</button></div>
+<span id="arHintB" class="hint" role="status" hidden></span>
+<div style="display: flex; gap: 0; margin-top: 6px">
+<button id="arConnB" style="min-height: 40px; padding: 0 16px; border: 0; background: #2F7DFF; color: #00122E; font-weight: 700; font-size: 12px; cursor: pointer">RUN</button>
+<span id="arStateB" role="status" style="flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 10px; font-size: 11px; background: #141414; color: #A3A3A3">OFFLINE</span>
+</div>
+</section>
+<section style="border: 1px solid #262626; background: #0B0B0B; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<label for="arScen" style="font-size: 11px; color: #A3A3A3">SCENARIO</label>
+<select id="arScen" style="min-height: 40px; background: #050505; color: #F2F2F2; border: 1px solid #333333; padding: 0 10px; font-size: 13px"></select>
+<span id="arPlan" style="font-size: 11px; line-height: 1.5; color: #D4D4D4"></span>
+<button id="arSetup" style="min-height: 40px; border: 1px solid #F2F2F2; background: transparent; color: #F2F2F2; font-weight: 700; font-size: 12px; cursor: pointer">MATCH SETUP</button>
+<label style="font-size: 11px; color: #A3A3A3; display: flex; align-items: center; gap: 8px"><input id="arVideo" type="checkbox" style="accent-color: #EF4444; margin: 0"> RECORD VIDEO TOO (MP4)</label>
+<label style="font-size: 11px; color: #A3A3A3; display: flex; align-items: center; gap: 8px"><input id="arHide" type="checkbox" checked style="accent-color: #F2F2F2; margin: 0"> HIDE GAME WINDOW (PICTURE ONLY HERE)</label>
+<button id="arStart" style="min-height: 48px; border: 0; background: #F2F2F2; color: #050505; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.1em; cursor: pointer">START MATCH</button>
+<div id="arOffer" class="offer" role="alert" hidden></div>
+<button id="arRecBtn" style="min-height: 40px; border: 1px solid #EF4444; background: transparent; color: #F87171; font-weight: 600; font-size: 12px; cursor: pointer">● STOP RECORDING</button>
+</section>
+</aside>
+
+<aside aria-label="Agent log" style="flex: 1 1 320px; min-width: 0; max-width: 400px; border: 1px solid #262626; background: #000000; display: flex; flex-direction: column">
+<div style="padding: 10px 14px; border-bottom: 1px solid #262626; display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<h2 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 16px; letter-spacing: 0.08em">THOUGHT STREAM</h2>
+<span id="arRecTime" style="font-size: 11px; color: #F87171">● REC 00:00</span>
+</div>
+<ol id="arLog" aria-live="off" style="list-style: none; margin: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; line-height: 1.5; flex: 1 1 0; min-height: 320px; overflow-y: auto; color: #D4D4D4"></ol>
+<div style="padding: 10px 14px; border-top: 1px solid #262626; display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span id="arFile" style="font-size: 11px; color: #A3A3A3">no recording yet</span>
+<select id="arFilter" aria-label="Show agent" style="background: #050505; color: #D4D4D4; border: 1px solid #333333; min-height: 36px; margin-left: auto; padding: 0 6px; font-size: 11px"><option value="">ALL</option></select>
+<button id="arExport" disabled style="min-height: 36px; padding: 0 12px; border: 1px solid #333333; background: transparent; color: #D4D4D4; font-size: 11px; cursor: pointer">EXPORT</button>
+</div>
+</aside>
+
+</div>
+</div>
+<div id="suPage" role="dialog" aria-modal="true" aria-label="Match setup" hidden>
+<header style="display: flex; flex-wrap: wrap; align-items: end; gap: 14px; border: 1px solid #262626; background: #0B0B0B; padding: 12px 14px">
+<h1 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 22px; letter-spacing: 0.12em; flex: 1 1 200px">MATCH SETUP</h1>
+<div class="stack" style="flex: 1 1 220px"><label for="suScen">LOAD A SCENARIO</label><select id="suScen"></select></div>
+<div class="stack" style="flex: 1 1 260px"><label for="suTitle">SAVE AS</label><div style="display: flex"><input id="suTitle" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Name of your scenario"><button id="suSave">SAVE</button></div></div>
+<div style="display: flex; gap: 8px"><button id="suDone">BACK TO THE ARENA</button><button id="suGo" class="main" style="padding: 0 20px">START MATCH</button></div>
+<p id="suSay" role="status" style="margin: 0; flex: 1 0 100%; min-height: 36px; font-size: 12px; line-height: 1.5; color: #D4D4D4; overflow-wrap: anywhere"></p>
+<div id="suOffer" class="offer" role="alert" style="flex: 1 0 100%; box-sizing: border-box" hidden></div>
+</header>
+<div id="suGrid">
+<section class="side A" aria-label="TEAM A">
+<h2>TEAM A</h2>
+<div class="in">
+<div class="pair"><div><label for="suNameA">NAME</label><input id="suNameA" type="text" maxlength="20" autocomplete="off" spellcheck="false"></div>
+<div><label for="suCountA" id="suRoomA">CHARACTERS</label><div class="step"><button data-step="CountA" data-by="-1" aria-label="One character less in TEAM A">−</button><input id="suCountA" type="text" inputmode="numeric"><button data-step="CountA" data-by="1" aria-label="One character more in TEAM A">+</button></div></div></div>
+<div class="pair"><div><label for="suStartA">START POSITION</label><select id="suStartA"></select></div>
+<div><label for="suCarsA">CARS AT THE START</label><div class="step"><button data-step="CarsA" data-by="-1" aria-label="One car less for TEAM A">−</button><input id="suCarsA" type="text" inputmode="numeric"><button data-step="CarsA" data-by="1" aria-label="One car more for TEAM A">+</button></div></div></div>
+<label for="suTaskA">TASK OF THE TEAM</label>
+<textarea id="suTaskA" rows="3" placeholder="Empty: play your role and win the match" maxlength="2000" spellcheck="false"></textarea>
+<label for="suPaceA">SECONDS BETWEEN TWO DECISIONS (0: AS OFTEN AS NEEDED)</label><input id="suPaceA" type="number" min="0" max="600" step="5">
+<div class="stack" id="suMenA" style="gap: 8px"></div>
+</div>
+</section>
+<section class="side N" aria-label="Place and goal">
+<div class="in">
+<div id="suTools" role="group" aria-label="What a click on the map sets" style="display: flex; flex-wrap: wrap; gap: 4px"></div>
+<div style="position: relative"><canvas id="suMap" width="900" height="900" role="img" aria-label="Map of the world. A click sets the chosen point; places can also be chosen from the lists."></canvas>
+<div style="position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px"><button id="suIn" aria-label="Zoom in">+</button><button id="suOut" aria-label="Zoom out">−</button><button id="suAll">ALL</button></div>
+<span id="suAt" style="position: absolute; left: 0; bottom: 0; background: #0B0B0B; color: #D4D4D4; font-size: 11px; padding: 4px 8px; pointer-events: none">Wheel: zoom · drag: move · click: set</span></div>
+<div class="pair"><div><label for="suWin">WIN CONDITION</label><select id="suWin"></select></div>
+<div><label for="suLimit">TIME LIMIT (MINUTES)</label><input id="suLimit" type="number" min="0.2" max="60" step="0.5"></div></div>
+<label class="tick" for="suCops"><input id="suCops" type="checkbox"><span><b>GAME POLICE</b> officers of the game also hunt wanted people</span></label>
+<label class="tick" for="suCrimes"><input id="suCrimes" type="checkbox"><span><b>CRIMES ALLOWED</b> characters may rob shops, attack people and take occupied cars</span></label>
+<label class="tick" for="suStep"><input id="suStep" type="checkbox"><span><b>WAIT FOR THE MODELS</b> the game stands still while a model thinks</span></label>
+<label class="tick" for="suSafe"><input id="suSafe" type="checkbox"><span><b>SAFE FROM TRAFFIC</b> cars of the town cannot hurt the characters</span></label>
+<label class="tick" for="suBuild"><input id="suBuild" type="checkbox"><span><b>CONSTRUCTION</b> the teams buy material, bring it to plots and build</span></label>
+<div id="suWorks" hidden></div>
+<div id="suGoal" class="stack" style="gap: 8px"></div>
+<p id="suText" style="margin: 0; font-size: 12px; line-height: 1.6; color: #D4D4D4"></p>
+</div>
+<h2 style="font-size: 13px">BYSTANDERS · NO MODEL</h2>
+<div class="in"><div class="stack" id="suRest" style="gap: 8px"></div>
+<button id="suMore">ADD A BYSTANDER</button></div>
+</section>
+<section class="side B" aria-label="TEAM B">
+<h2>TEAM B</h2>
+<div class="in">
+<div class="pair"><div><label for="suNameB">NAME</label><input id="suNameB" type="text" maxlength="20" autocomplete="off" spellcheck="false"></div>
+<div><label for="suCountB" id="suRoomB">CHARACTERS</label><div class="step"><button data-step="CountB" data-by="-1" aria-label="One character less in TEAM B">−</button><input id="suCountB" type="text" inputmode="numeric"><button data-step="CountB" data-by="1" aria-label="One character more in TEAM B">+</button></div></div></div>
+<div class="pair"><div><label for="suStartB">START POSITION</label><select id="suStartB"></select></div>
+<div><label for="suCarsB">CARS AT THE START</label><div class="step"><button data-step="CarsB" data-by="-1" aria-label="One car less for TEAM B">−</button><input id="suCarsB" type="text" inputmode="numeric"><button data-step="CarsB" data-by="1" aria-label="One car more for TEAM B">+</button></div></div></div>
+<label for="suTaskB">TASK OF THE TEAM</label>
+<textarea id="suTaskB" rows="3" placeholder="Empty: play your role and win the match" maxlength="2000" spellcheck="false"></textarea>
+<label for="suPaceB">SECONDS BETWEEN TWO DECISIONS (0: AS OFTEN AS NEEDED)</label><input id="suPaceB" type="number" min="0" max="600" step="5">
+<div class="stack" id="suMenB" style="gap: 8px"></div>
+</div>
+</section>
+</div>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+addEventListener('load', () => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet',       // the page does not wait for it
+  href: 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap' })));
+const token = new URLSearchParams(location.search).get('token') || '';
+const link = path => path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
+const COLOURS = {
+  offline: ['#141414', '#A3A3A3'], connecting: ['#141414', '#F2F2F2'], online: ['#052E16', '#4ADE80'],
+  thinking: ['#2A2205', '#FACC15'], error: ['#2E0A0A', '#F87171'],
+  limited: ['#2E1A05', '#FFB454'],
+};
+let builder = null, setup = null, draft = null, said = '', bad = false, kept = false;       // match setup, see below
+let state = null, scenarios = {}, providers = {}, refusal = '', lost = '', refusalTimer = 0, viewOf = '';
+
+function paint(el, colours) { el.style.background = colours[0]; el.style.color = colours[1]; }
+function put(id, text) { const el = $(id); if (el.textContent !== text) el.textContent = text; }
+
+async function post(path, body) {
+  try {
+    const r = await fetch(path, { method: 'POST', body: JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json', 'X-CNS-Token': token } });
+    const answer = await r.json();
+    return r.ok ? answer : { error: answer.error || 'The server refused the request.' };
+  } catch (e) { return { error: 'The server does not answer. Is server.py still running?' }; }
+}
+function refuse(text) {
+  refusal = text;
+  clearTimeout(refusalTimer);
+  if (refusal) refusalTimer = setTimeout(() => { refusal = ''; render(); }, 12000);
+  render();
+}
+async function send(path, body) {
+  const answer = await post(path, body);
+  refuse(answer.error || '');
+  return refusal ? null : answer;
+}
+
+// ---- model cards and tasks
+const KEPT = '\u2022\u2022\u2022\u2022';      // a header value that only the server knows
+// t: 'A' or 'B' for the card of a team, 'A3' for that of one character
+const held = t => state && (t.length > 1 ? state.teams[t[0]].own[t] : state.teams[t]);
+const tidy = v => v.replace(/[\p{Cc}\p{Cf}]/gu, '').trim();        // also what nobody can see: zero width characters, marks
+const card = t => ({ team: t[0], unit: t.slice(1) && t, provider: $('arProv' + t).value, base_url: tidy($('arUrl' + t).value), model: tidy($('arModel' + t).value),
+  key: $('arKey' + t).value, api: $('arApi' + t).value, auth: $('arAuth' + t).value, auth_name: $('arAuthName' + t).value,
+  extra: $('arExtra' + t).value });
+function hint(t, text, kind, title) {
+  const el = $('arHint' + t);
+  el.textContent = text; el.title = title || ''; el.className = 'hint ' + (kind || ''); el.hidden = !text;
+}
+function listModels(t, names) {       // [] takes the list away: free text only
+  const pick = $('arPick' + t), typed = $('arModel' + t).value;
+  pick.hidden = !names.length;
+  pick.replaceChildren(new Option('Choose a model (' + names.length + ')', ''), ...names.map(n => new Option(n, n)));
+  pick.value = names.includes(typed) ? typed : '';
+}
+function keyHint(t) {
+  const p = providers[$('arProv' + t).value], s = held(t), custom = $('arProv' + t).value === 'custom';
+  const none = custom && $('arAuth' + t).value === 'none';
+  const here = m => m && m.has_key && m.provider === $('arProv' + t).value && m.base_url === address(t), kept = here(s);
+  const lent = !kept && t.length > 1 && state && [state.teams[t[0]], ...Object.values(state.teams[t[0]].own)].find(m => here(m) && !m.key_rejected);
+  const end = m => m.key_end ? 'ENDS IN \u2026' + m.key_end : 'IS SET', typed = $('arKey' + t).value;
+  $('arKey' + t).disabled = none;
+  $('arKey' + t).placeholder = none ? 'No login' : kept && !s.key_rejected ? 'Paste a new key to replace it' : kept ? 'Paste another key' :
+    p && p.local ? 'Not needed' : custom ? 'Paste API key, if it needs one' : 'Paste API key';
+  const line = $('arKeyEnd' + t);
+  line.className = 'hint ' + (none || typed ? '' : kept && s.key_rejected ? 'bad' : kept ? 'good' : '');
+  put2(line, none ? '' : typed ? 'NEW KEY' + (typed.trim().length >= 12 ? ' \u2026' + typed.trim().slice(-4) : '') + ' · PRESS RUN' :
+    kept ? (s.key_rejected ? 'KEY ' + (s.key_end && '\u2026' + s.key_end) + ' REJECTED' : 'KEY ' + end(s)) : lent ? 'USES THE TEAM\u2019S KEY, ' + end(lent) :
+    s && s.has_key ? 'KEY OF ' + (providers[s.provider] || {}).name + ' IS NOT USED HERE' : 'NO KEY');
+  $('arClear' + t).hidden = none || !(typed || s && s.has_key);
+  $('arAuthName' + t).disabled = none;
+  $('arAuthName' + t).placeholder = none ? 'No login' : $('arAuth' + t).value === 'bearer' ? 'Authorization' : 'x-api-key';
+}
+// the address in the form in which the server keeps it
+const address = t => tidy($('arUrl' + t).value).replace(/^[a-z]+(?=:\/\/)/i, s => s.toLowerCase()).replace(/\/+$/, '').replace(/\/(chat\/completions|messages|models)$/, '');
+function showUrl(t, url) {       // from its beginning: a field that has scrolled cuts the first letter, and https looks like ıttps
+  const f = $('arUrl' + t);
+  if (url !== undefined) f.value = url;
+  f.scrollLeft = 0;
+  f.title = f.value;
+}
+function chooseProvider(t) {
+  const p = providers[$('arProv' + t).value];
+  if (!p) return;
+  const typed = $('arKey' + t).value;
+  showUrl(t, p.url);
+  $('arModel' + t).value = p.model;
+  $('arModel' + t).placeholder = 'Press TEST or type the name';
+  $('arKey' + t).value = '';
+  $('arCustom' + t).hidden = $('arProv' + t).value !== 'custom';
+  listModels(t, []);
+  hint(t, typed ? 'The key you typed was for the other provider and is removed. Paste the key of ' + p.name + '.' : '');
+  keyHint(t);
+}
+// why START cannot use a card: it shows something else than what is connected. '' when all is well
+function pending(t) {
+  const s = held(t), name = t.length > 1 ? t : 'TEAM ' + t, p = providers[$('arProv' + t).value];
+  if (!s || !p) return '';
+  if ($('arKey' + t).value) return name + ': a key is typed but not in use yet. Press RUN in its model card.';
+  if (s.phase === 'offline') return '';                       // the server says what is missing
+  const was = providers[s.provider].name;
+  if (s.provider !== $('arProv' + t).value) return name + ': the card shows ' + p.name + ', but ' + was + ' is still connected. Press RUN in its model card.';
+  if (s.base_url !== address(t) || s.model !== tidy($('arModel' + t).value) || s.provider === 'custom' &&
+    (s.api !== $('arApi' + t).value || s.auth !== $('arAuth' + t).value || s.auth_name !== tidy($('arAuthName' + t).value))) return name + ': the card was changed. Press RUN in its model card.';
+  return '';
+}
+function wire(t) {
+  $('arProv' + t).addEventListener('change', () => chooseProvider(t));
+  $('arAuth' + t).addEventListener('change', () => keyHint(t));
+  $('arUrl' + t).addEventListener('input', () => { listModels(t, []); keyHint(t); });
+  $('arUrl' + t).addEventListener('blur', () => {
+    const url = tidy($('arUrl' + t).value);
+    showUrl(t, url);
+    if (url && !/^https?:\/\//i.test(url)) hint(t, 'The base URL must start with http:// or https://', 'bad');
+    else if ($('arHint' + t).textContent.startsWith('The base URL must')) hint(t, '');
+    keyHint(t);
+  });
+  $('arKey' + t).addEventListener('input', () => { keyHint(t); render(); });
+  $('arKey' + t).addEventListener('paste', e => {          // a pasted key replaces what is in the field, it is never added to it
+    e.preventDefault();
+    $('arKey' + t).value = tidy(e.clipboardData.getData('text'));
+    keyHint(t); render();
+  });
+  $('arClear' + t).addEventListener('click', async () => {
+    $('arKey' + t).value = '';
+    hint(t, '');
+    const s = held(t);
+    if (s && s.has_key) await send('/api/key/clear', { team: t[0], unit: t.slice(1) && t });
+    keyHint(t); render();
+  });
+  $('arCard' + t).addEventListener('change', () => render());
+  $('arPick' + t).addEventListener('change', () => { if ($('arPick' + t).value) $('arModel' + t).value = $('arPick' + t).value; });
+  $('arModel' + t).addEventListener('input', () => {
+    const pick = $('arPick' + t), typed = $('arModel' + t).value;
+    pick.value = [...pick.options].some(o => o.value === typed) ? typed : '';
+  });
+  $('arTest' + t).addEventListener('click', async () => {
+    const asked = card(t);
+    $('arTest' + t).disabled = true;
+    hint(t, 'ASKING FOR THE MODELS');
+    const r = await post('/api/models', asked);
+    $('arTest' + t).disabled = false;
+    if ($('arProv' + t).value !== asked.provider || $('arUrl' + t).value !== asked.base_url) return;    // changed meanwhile
+    if (r.error) { hint(t, r.error, 'bad'); return; }
+    listModels(t, r.models);
+    hint(t, r.good ? r.text : r.text + (r.detail ? ' · ' + r.detail : ''), r.good ? 'good' : 'bad', r.detail);
+  });
+  $('arConn' + t).addEventListener('click', async () => {
+    const sent = card(t);
+    $('arKey' + t).value = '';        // the key leaves the page here and is not sent back, header values likewise
+    $('arExtra' + t).value = sent.extra.split('\n').map(l => l.includes(':') ? l.split(':')[0].trim() + ': ' + KEPT : l).join('\n');
+    const r = await send('/api/connect', sent);
+    if (!r) {        // nothing was stored: let the owner correct it
+      $('arKey' + t).value = sent.key;
+      $('arExtra' + t).value = sent.extra;
+    } else {
+      hint(t, '');
+      showUrl(t, r.login.base_url);
+      if (t.length > 1) took(t, r.login);
+    }
+  });
+}
+for (const t of 'AB') {
+  wire(t);
+  $('arRun' + t).addEventListener('click', () => send('/api/task', { team: t, task: $('arTask' + t).value }));
+  $('arTask' + t).addEventListener('input', () => { $('suTask' + t).value = $('arTask' + t).value; changed(); });
+}
+// ---- match, recording, camera
+const running = () => state && (state.match.phase === 'starting' || state.match.phase === 'running');
+let offers = [];
+async function start(anyway) {
+  const open = [...'AB'].filter(t => men(t).some(a => !a.model)).map(pending).find(x => x) ||
+    setup.agents.filter(a => a.model && $('arCard' + a.id)).map(a => pending(a.id)).find(x => x);
+  if (open) { refuse(open); return null; }
+  if (anyway !== true) {          // does a key have enough requests left for this match? Else the owner chooses first
+    const r = await post('/api/setup/check', { setup: plan() });
+    drawOffers(r.offers || []);
+    if (offers.length) return null;
+  }
+  drawOffers([]);
+  return send('/api/match/start', { setup: plan(), video: $('arVideo').checked, hidden: $('arHide').checked,
+  tasks: { A: $('arTaskA').value, B: $('arTaskB').value } });
+}
+function drawOffers(list) {
+  offers = list;
+  for (const box of [$('arOffer'), $('suOffer')]) {
+    box.hidden = !offers.length;
+    const button = (text, act, main) => { const b = el('button', { type: 'button', textContent: text, className: main ? 'main' : '' }); b.addEventListener('click', act); return b; };
+    box.replaceChildren(...offers.flatMap(o => [el('span', { textContent: o.text }), el('div', {}, ...o.choices.map(c => button(c.text, () => take(c))))]),
+      ...(offers.length ? [el('div', {}, button('START ANYWAY', async () => { if (await start(true)) closeSetup(); }, true), button('NOT NOW', () => drawOffers([])))] : []));
+  }
+}
+async function take(choice) {       // fewer decisions, or another model for one team; its key is given up with that
+  if (choice.do === 'pace') setPace(choice.sides, choice.pace);
+  else for (const t of choice.sides) {
+    const r = await send('/api/connect', { team: t, provider: choice.provider, base_url: '', model: choice.model, key: '' });
+    if (!r) return;
+    fillCard(t, { ...r.login });
+    for (let i = 0; i < 100 && (!held(t) || held(t).provider !== choice.provider || held(t).phase === 'connecting'); i++) await new Promise(f => setTimeout(f, 100));
+  }
+  const r = await post('/api/setup/check', { setup: plan() });
+  drawOffers(r.offers || []);
+  if (!offers.length && !r.error) refuse('');
+}
+$('arStart').addEventListener('click', () => running() ? send('/api/match/stop', {}) : start());
+$('arRecBtn').addEventListener('click', () => send('/api/recording', { on: !state.recording.on }));
+$('arExport').addEventListener('click', () => { location.href = link('/api/export?match=' + state.match.name); });
+const unitFor = t => { const u = state ? state.match.units[t] : []; return t === 'B' ? u[1] || u[0] : u[0]; };
+for (const b of document.querySelectorAll('[data-cam]'))
+  b.addEventListener('click', () => {
+    const cam = b.dataset.cam;
+    send('/api/camera', cam === 'plot' ? { view: 'plot', plot: nextPlot() } : { view: cam.length === 1 ? unitFor(cam) || cam + '1' : cam });
+    if (cam === 'free') $('arGame').focus({ preventScroll: true });
+  });
+
+const plotsOf = b => b ? [...b.A.plots, ...b.B.plots] : [];
+function nextPlot() {         // each press shows the next plot of the match
+  const all = plotsOf(state && state.match.building).map(p => p.id);
+  return all[(all.indexOf(+state.match.camera.replace('plot ', '')) + 1) % all.length];
+}
+// free camera: collect input, send it at most 15 times a second
+const keys = new Set(), turn = { yaw: 0, pitch: 0, forward: 0 };
+const isFree = () => running() && state.match.camera === 'free';
+const MOVES = { w: ['forward', 1], arrowup: ['forward', 1], s: ['forward', -1], arrowdown: ['forward', -1], d: ['right', 1], arrowright: ['right', 1],
+  a: ['right', -1], arrowleft: ['right', -1], e: ['up', 1], q: ['up', -1] };
+$('arGame').addEventListener('keydown', e => {
+  if (isFree() && !e.ctrlKey && !e.metaKey && !e.altKey && MOVES[e.key.toLowerCase()]) { keys.add(e.key.toLowerCase()); e.preventDefault(); }
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => keys.clear());
+$('arView').addEventListener('pointerdown', e => { if (isFree()) { $('arView').setPointerCapture(e.pointerId); $('arGame').focus({ preventScroll: true }); } });
+$('arView').addEventListener('pointermove', e => {
+  if (isFree() && $('arView').hasPointerCapture(e.pointerId)) { turn.yaw += e.movementX * 0.004; turn.pitch += e.movementY * 0.004; }
+});
+$('arView').addEventListener('wheel', e => { if (isFree()) { turn.forward -= Math.sign(e.deltaY) * 4; e.preventDefault(); } }, { passive: false });
+setInterval(() => {
+  if (!isFree()) return;
+  const move = { yaw: turn.yaw, pitch: turn.pitch, forward: turn.forward, right: 0, up: 0 };
+  turn.yaw = turn.pitch = turn.forward = 0;
+  for (const k of keys) move[MOVES[k][0]] += MOVES[k][1] * 1.5;
+  if (Object.values(move).some(v => v)) send('/api/camera', { view: 'free', ...move });
+}, 66);
+
+// live view: one picture at a time, the next one only when the last is drawn
+let drawn = [];
+async function watch() {
+  const view = $('arView'), pen = view.getContext('2d');
+  for (let number = 0; ;) {
+    if (!(state && state.view.live && running()) || document.hidden) { await new Promise(r => setTimeout(r, 200)); continue; }
+    try {
+      const name = state.match.name;
+      const r = await fetch('/api/frame?after=' + number, { headers: { 'X-CNS-Token': token } });
+      if (r.status !== 200) continue;
+      number = +r.headers.get('X-Frame');
+      const picture = await createImageBitmap(await r.blob());
+      pen.drawImage(picture, 0, 0, view.width, view.height);
+      picture.close();
+      viewOf = name;
+      view.hidden = false;
+      drawn.push(performance.now());
+      if (drawn.length > 200) drawn = drawn.slice(-100);
+    } catch (e) { await new Promise(r => setTimeout(r, 500)); }
+  }
+}
+watch();
+
+// ---- drawing the state
+function render() {
+  refusal = refusal || lost;
+  if (!state) { put('arNote', refusal || 'CONNECTING TO THE SERVER'); return; }
+  const m = state.match, live = state.view.live, on = running(), rec = state.recording;
+  for (const t of 'AB') {
+    const s = state.teams[t], bar = $('arState' + t);
+    put('arName' + t, 'TEAM ' + t + ' · ' + (on || !setup ? s.name : sideName(t)));
+    put('arScore' + t, s.score_text);
+    const other = s.phase !== 'offline' && pending(t);        // an old error must not look like the answer to a new card
+    put('arState' + t, other ? 'CHANGED · PRESS RUN' : s.text);
+    bar.title = other || s.detail;
+    paint(bar, COLOURS[other ? 'connecting' : s.phase]);
+    put('arAct' + t, s.act);
+    $('arAct' + t).title = s.act;
+    $('arBar' + t).style.width = Math.round(s.progress * 100) + '%';
+    keyHint(t);
+    crew(t, on);
+  }
+  drawOwn();
+  put('arPlan', setup ? count('A') + ' v ' + count('B') + ' · ' + builder.wins[setup.win.type].name.toUpperCase() + ' · ' + clock(setup.time_limit) : '');
+  $('arSetup').disabled = !setup || !!on;
+  if (on && !$('suPage').hidden) closeSetup();
+  put('suSay', refusal || said); $('suSay').style.color = refusal || bad ? '#F87171' : '#D4D4D4';
+  put('arMatch', m.phase === 'none' ? 'NO MATCH' : m.title + ' · ' + m.clock + ' · STEP ' + m.step + '/' + m.steps + (m.result ? ' · ' + m.result : ''));
+  $('arMatch').style.color = m.winner === 'A' ? '#FFA25C' : m.winner === 'B' ? '#8FB8FF' : '';
+  const writing = rec.on && on;
+  put('arRec', writing ? '● REC' : rec.on ? 'REC READY' : 'REC OFF');
+  $('arRec').style.color = writing ? '#EF4444' : '#A3A3A3';
+  put('arRecTime', writing ? '● REC ' + m.clock : rec.on ? 'REC READY' : 'REC OFF');
+  $('arRecTime').style.color = writing ? '#F87171' : '#A3A3A3';
+  put('arRecBtn', rec.on ? '● STOP RECORDING' : '● START RECORDING');
+  put('arStart', on ? 'STOP MATCH' : 'START MATCH');
+  $('arScen').disabled = $('arVideo').disabled = $('arHide').disabled = !!on;
+  if (state.view.mode === 'window') { $('arHide').checked = false; $('arHide').disabled = true; }     // a hidden window cannot be captured
+  put('arFile', rec.file || 'no recording yet');
+  $('arExport').disabled = !rec.file;
+  put('arLive', live ? 'LIVE ' + Math.round(drawn.filter(t => t > performance.now() - 2000).length / 2) + ' FPS' : on ? 'NO PICTURE' : 'OFF AIR');
+  paint($('arLive'), live ? ['#22C55E', '#031A0B'] : ['#141414', '#A3A3A3']);
+  put('arHeat', 'HEAT ' + m.heat + '/5');
+  for (const b of document.querySelectorAll('[data-cam]')) {
+    const cam = b.dataset.cam, unit = cam.length === 1 ? unitFor(cam) : '';
+    if (unit) put2(b, 'CAM: ' + unit);
+    const plot = cam === 'plot' && m.camera.startsWith('plot ');
+    if (cam === 'plot') { b.hidden = !m.building; put2(b, plot ? 'CAM: ' + m.camera.toUpperCase() : 'CAM: PLOT'); }
+    const active = on && (plot || (unit || cam) === m.camera);
+    paint(b, active ? ['#F2F2F2', '#050505'] : ['#141414', '#D4D4D4']);
+    b.style.fontWeight = active ? 600 : 400;
+    b.setAttribute('aria-pressed', active);
+    b.disabled = !on;
+  }
+  if (on && viewOf !== m.name) $('arView').hidden = true;       // the last picture of the match before
+  $('arView').style.opacity = on ? 1 : 0.6;
+  $('arView').style.cursor = isFree() ? 'grab' : '';
+  $('arView').title = live ? (state.view.source === 'stream' ? 'Picture from the game' : 'Capture of the game window') : '';
+  const problem = refusal || (on ? state.view.problem : ''), over = m.phase === 'ended' || !!m.result, note = $('arNote');
+  put('arNote', over ? problem && !m.result ? problem : refusal || m.result : problem || (m.phase === 'starting' ? 'STARTING THE GAME · THE CITY IS BEING BUILT, THIS TAKES SOME SECONDS' :
+    on && state.view.mode === 'off' ? 'PICTURE SWITCHED OFF · server.py WAS STARTED WITH --view off · THE MATCH IS RUNNING' :
+    on && !live ? (viewOf === m.name ? 'NO NEW PICTURE · WAITING FOR THE GAME' : 'THE GAME IS RUNNING · WAITING FOR THE FIRST PICTURE') :
+    on ? '' : 'CONNECT BOTH MODELS, SET UP THE MATCH, THEN START IT'));
+  const big = over && !refusal;
+  note.style.color = problem && !big ? '#F87171' : big && m.winner === 'A' ? '#FFA25C' : big && m.winner === 'B' ? '#8FB8FF' : '#D4D4D4';
+  note.style.background = problem || note.textContent && !view0() ? 'rgba(5,5,5,0.85)' : '';
+  note.style.fontSize = big ? '28px' : '13px';
+  note.style.fontWeight = big ? 700 : 400;
+  drawSite(m);
+  const names = ['', 'A', 'B', ...m.units.A, ...m.units.B], filter = $('arFilter');
+  if (filter.dataset.names !== names.join()) {
+    filter.dataset.names = names.join();
+    const old = filter.value;
+    filter.replaceChildren(...names.map(n => new Option(n === '' ? 'ALL' : n.length === 1 ? 'TEAM ' + n : n, n)));
+    filter.value = names.includes(old) ? old : '';
+    applyFilter();
+  }
+}
+// ---- the building panel
+const pieces = rows => Object.entries(rows).filter(r => r[1]).map(([k, n]) => k + ' ' + n).join(', ') || 'nothing';
+function drawSite(m) {
+  $('arBuild').hidden = !m.building;
+  if (!m.building) return;
+  for (const t of 'AB') {
+    const s = m.building[t], box = $('arSite' + t);
+    while (box.children.length < 3 + s.plots.length) {
+      const i = box.children.length - 3;
+      if (i === -3) box.append(el('h2'));
+      else if (i < 0) box.append(el('span'));
+      else {
+        const b = el('button', {}, el('span'), el('i', {}, el('u')), el('span'));
+        b.addEventListener('click', () => { if (running()) send('/api/camera', { view: 'plot', plot: +b.dataset.plot }); });
+        box.append(b);
+      }
+    }
+    while (box.children.length > 3 + s.plots.length) box.lastChild.remove();
+    const [head, money, load] = box.children;
+    put2(head, 'BUILDING · TEAM ' + t);
+    put2(money, '$' + Math.round(s.money) + ' · ' + s.workers + ' HIRED WORKER' + (s.workers === 1 ? '' : 'S') + ' · ' + s.delivered + ' PIECES DELIVERED');
+    put2(load, 'IN VANS: ' + pieces(s.carried) + (pieces(s.stock) === 'nothing' ? '' : ' · AT THE YARD: ' + pieces(s.stock)));
+    s.plots.forEach((p, i) => {
+      const b = box.children[3 + i], done = Math.round(p.progress * 100);
+      b.dataset.plot = p.id;
+      b.title = 'Show plot ' + p.id;
+      b.classList.toggle('done', p.finished);
+      b.setAttribute('aria-pressed', m.camera === 'plot ' + p.id);
+      put2(b.children[0], 'PLOT ' + p.id + ' · ' + (p.blueprint ? p.name.toUpperCase() + ' · ' + (p.finished ? 'FINISHED' : p.stage.toUpperCase() + ' · ' + done + '%') : 'EMPTY'));
+      b.children[1].firstChild.style.width = done + '%';
+      put2(b.children[2], !p.blueprint ? 'No building yet' : p.finished ? 'Done' : 'On site: ' + pieces(p.site) + ' · needs: ' + pieces(p.needs) + ' · ' + p.workers + ' working' +
+        (p.waits_for ? ' · ' + p.waits_for.toUpperCase() : ''));
+    });
+  }
+  drawSmall(m);
+}
+function drawSmall(m) {       // everything that matters for the building: plots with their progress, the yard, the characters
+  if (!builder) return;
+  const c = $('arSmall'), pen = c.getContext('2d'), all = plotsOf(m.building), first = all[0].pos;
+  const yards = builder.world.yards.filter(y => all.some(p => Math.hypot(p.pos[0] - y.x, p.pos[1] - y.z) < 1200));
+  const near = m.roster.filter(r => r.side && !r.out && Math.hypot(r.pos[0] - first[0], r.pos[1] - first[1]) < 1500);
+  const xs = [...all.map(p => p.pos[0]), ...yards.map(y => y.x), ...near.map(r => r.pos[0])], zs = [...all.map(p => p.pos[1]), ...yards.map(y => y.z), ...near.map(r => r.pos[1])];
+  const low = [Math.min(...xs), Math.min(...zs)], high = [Math.max(...xs), Math.max(...zs)];
+  const at = { x: (low[0] + high[0]) / 2, z: (low[1] + high[1]) / 2, s: Math.min((c.width - 90) / Math.max(120, high[0] - low[0]), (c.height - 90) / Math.max(90, high[1] - low[1])) };
+  const X = x => (x - at.x) * at.s + c.width / 2, Z = z => (z - at.z) * at.s + c.height / 2;
+  terrain(pen, c, at);
+  pen.textAlign = 'center'; pen.textBaseline = 'middle';
+  for (const y of yards) yardSign(pen, X(y.x), Z(y.z));
+  for (const t of 'AB') for (const p of m.building[t].plots) {
+    const x = X(p.pos[0]), z = Z(p.pos[1]);
+    pen.beginPath(); pen.arc(x, z, 17, 0, 7); pen.fillStyle = '#050505'; pen.fill(); pen.lineWidth = 6; pen.strokeStyle = '#404040'; pen.stroke();
+    pen.beginPath(); pen.arc(x, z, 17, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * p.progress); pen.strokeStyle = p.finished ? '#4ADE80' : t === 'A' ? '#FF7A1A' : '#2F7DFF'; pen.stroke();
+    pen.fillStyle = '#F2F2F2'; pen.font = "700 16px 'IBM Plex Mono', monospace"; pen.fillText(p.id, x, z + 1);
+  }
+  for (const r of near) {
+    pen.beginPath(); pen.arc(X(r.pos[0]), Z(r.pos[1]), 6, 0, 7); pen.fillStyle = r.side === 'A' ? '#FFA25C' : '#8FB8FF'; pen.fill(); pen.lineWidth = 2; pen.strokeStyle = '#050505'; pen.stroke();
+  }
+}
+function yardSign(pen, x, z) {
+  pen.fillStyle = '#FACC15'; pen.fillRect(x - 26, z - 11, 52, 22);
+  pen.fillStyle = '#050505'; pen.font = "700 14px 'IBM Plex Mono', monospace"; pen.fillText('YARD', x, z + 1);
+}
+const view0 = () => $('arView').hidden;      // no picture yet: the text stands on the plain grid
+function put2(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+// ---- thought stream. Model text is only ever set as text, never as HTML.
+const log = $('arLog');
+function wanted(li) { const f = $('arFilter').value; return !f || !li.dataset.team || li.dataset.team === f || li.dataset.unit === f; }
+function applyFilter() { for (const li of log.children) li.hidden = !wanted(li); log.scrollTop = log.scrollHeight; }
+$('arFilter').addEventListener('change', applyFilter);
+function addEntry(row) {
+  if (row.type === 'match') { log.replaceChildren(); return; }
+  const li = document.createElement('li'), head = document.createElement('span'), text = document.createElement('b');
+  const s = Math.floor(row.t);
+  li.className = [row.team || '', row.kind].join(' ').trim();
+  li.dataset.team = row.team || '';
+  li.dataset.unit = row.unit;
+  head.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + ' ' +
+    (row.unit.length === 1 ? 'TEAM ' + row.unit : row.unit) + ' ' + row.kind;
+  text.textContent = row.text;
+  li.append(head, document.createElement('br'), text);
+  li.hidden = !wanted(li);
+  const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  log.append(li);
+  while (log.children.length > 1500) log.firstChild.remove();
+  if (atEnd) log.scrollTop = log.scrollHeight;
+}
+
+const events = new EventSource(link('/api/events'));
+events.addEventListener('log', e => addEntry(JSON.parse(e.data)));
+events.addEventListener('state', e => {
+  const first = !state;
+  state = JSON.parse(e.data);
+  if (first) fillCards();
+  render();
+});
+events.addEventListener('error', () => {
+  lost = 'The connection to server.py is lost. If you started it again, open its new address.';
+  if (state) {                 // nothing that is shown is true any longer; the server sends everything again when it is back
+    if (running()) state.match.phase = 'lost';
+    state.view.live = false;
+    for (const t of 'AB') for (const s of [state.teams[t], ...Object.values(state.teams[t].own)]) Object.assign(s, { phase: 'offline', text: 'NO CONNECTION' });
+  }
+  render();
+});
+events.addEventListener('open', () => { if (refusal === lost) refusal = ''; lost = ''; render(); });
+function fillCard(t, s) {      // show what the server is connected to, or what a scenario asks for
+  $('arProv' + t).value = s.provider;
+  chooseProvider(t);
+  if (!s.model) return;
+  $('arModel' + t).value = s.model;
+  showUrl(t, s.base_url);
+  if (s.provider === 'custom' && s.api) {
+    $('arApi' + t).value = s.api; $('arAuth' + t).value = s.auth;
+    $('arAuthName' + t).value = s.auth_name; $('arExtra' + t).value = s.extra;
+  }
+  keyHint(t);
+}
+const touched = {};          // cards that somebody has begun to fill in before the server said what is connected
+function fillCards() {        // after a reload
+  if (state && Object.keys(providers).length) for (const t of 'AB') if (!touched[t]) fillCard(t, state.teams[t]);
+}
+for (const t of 'AB') for (const id of ['arProv', 'arUrl', 'arKey', 'arModel']) for (const kind of ['input', 'change']) $(id + t).addEventListener(kind, () => { touched[t] = true; });
+fetch(link('/api/providers')).then(r => r.json()).then(list => {
+  providers = list;
+  for (const t of 'AB') {
+    $('arProv' + t).replaceChildren(...Object.entries(list).map(([k, p]) => new Option(p.name, k)));
+    $('arProv' + t).value = t === 'A' ? 'anthropic' : 'openai';
+    chooseProvider(t);
+  }
+  fillCards();
+  loadScenarios();
+}).catch(() => {});
+// ---- match setup: what START MATCH plays, in the form of a scenario file. No key is ever in it.
+const ICONS = {        // drawn on 24 x 24, for the roles of setups.py
+  main: 'M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700l-6.200 3.500 1.400-7L2 9.400l7-.8z',
+  criminal: 'M2 8c3-2 7-2 10 0 3-2 7-2 10 0 0 5-2 8-5 8-2 0-3-2-5-2s-3 2-5 2C4 16 2 13 2 8zM5.500 10.500l2.500 1.500 2.500-1.500L8 9.500zM13.500 10.500l2.500 1.500 2.500-1.500L16 9.500z',
+  robber: 'M9 2h6l-2 4h-2zM10 7h4c4 3 7 7 7 11 0 3-2 4-4 4H7c-2 0-4-1-4-4 0-4 3-8 7-11zM11 11v8h2v-8z',
+  runner: 'M2 5h4l6 7-6 7H2l6-7zM11 5h4l6 7-6 7h-4l6-7z',
+  gang: 'M12 2a8 8 0 0 0-8 8c0 3 1.500 5 3 6v5h10v-5c1.500-1 3-3 3-6a8 8 0 0 0-8-8zM7 9h4v4H7zM13 9h4v4h-4z',
+  police: 'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5zM12 7l-1.300 2.800-3 .3 2.300 2-.7 3 2.700-1.600 2.700 1.600-.7-3 2.300-2-3-.3z',
+  shopkeeper: 'M3 3h18l1 6c0 3-4 3-5 1-1 2-4 2-5 0-1 2-4 2-5 0-1 2-5 2-5-1zM4 13h16v8h-6v-5h-4v5H4z',
+  civilian: 'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21c0-5 3-8 8-8s8 3 8 8z',
+  witness: 'M1 12c3-5 7-7 11-7s8 2 11 7c-3 5-7 7-11 7S4 17 1 12zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  taxi_driver: 'M9 2h6v3h3l2 6 1 1v8h-4v-2H7v2H3v-8l1-1 2-6h3zM7.500 7L6.300 11h11.400L16.500 7zM5 14v2h3v-2zM16 14v2h3v-2z',
+  delivery_driver: 'M1 5h13v11H1zM15 9h4l4 4v3h-8zM3 17h5v3H3zM16 17h5v3h-5z',
+  worker: 'M3 16a9 9 0 0 1 6-8.500V13h1V6h4v7h1V7.500A9 9 0 0 1 21 16zM2 17h20v3H2z',
+  tourist: 'M8 4h8l2 3h4v13H2V7h4zM12 9a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z',
+  observer: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+};
+const KINDS = { city: 'CITIES', town: 'TOWNS', landmark: 'LANDMARKS', district: 'DISTRICTS', shop: 'SHOPS' };
+let auto = ['', ''], places = {}, armed = 'startA', checkTimer = 0, checks = 0, replace = '';
+
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k in e ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
+}
+function icon(role) {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  for (const [k, v] of [['viewBox', '0 0 24 24'], ['class', 'icon'], ['aria-hidden', 'true']]) s.setAttribute(k, v);
+  p.setAttribute('d', ICONS[role] || ICONS.civilian);
+  p.setAttribute('fill-rule', 'evenodd');
+  s.append(p);
+  return s;
+}
+const idx = t => t === 'B' ? 1 : 0;
+const isPlayer = a => /^[AB]\d+$/.test(a.id);
+const men = t => setup.agents.filter(a => isPlayer(a) && a.id[0] === t);
+const count = t => men(t).length;
+const sideName = t => setup.sides[idx(t)] || auto[idx(t)];
+const roleName = r => builder.roles[r] ? builder.roles[r].name : r;
+const clock = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0') + ' MIN';
+const where = v => typeof v === 'string' ? places[v] && [places[v].x, places[v].z] : v;
+const spotName = v => typeof v === 'string' ? v : 'POINT ' + v.map(n => Math.round(n)).join(', ');
+const plan = () => ({ ...setup, tasks: [$('arTaskA').value, $('arTaskB').value] });
+
+// ---- scenarios
+async function loadScenarios(pick) {
+  try {
+    if (!builder) builder = await (await fetch(link('/api/builder'))).json();
+    if (builder.world.demo) $('suAt').textContent = 'INVENTED MAP: THE REAL ONE COMES FROM THE GAME';
+    scenarios = await (await fetch(link('/api/scenarios'))).json();
+  } catch (e) { return; }
+  for (const p of builder.world.places) places[p.name] = p;
+  let kept = null;
+  try { kept = JSON.parse(sessionStorage.getItem('cns-setup')); } catch (e) { }
+  if (!pick && !setup && kept) draft = kept;
+  await load(pick || (draft && !setup ? '*' : Object.keys(scenarios)[0]));
+}
+function listScenarios(chosen) {
+  for (const id of ['arScen', 'suScen']) {
+    const group = (label, preset) => {
+      const g = el('optgroup', { label });
+      for (const [k, v] of Object.entries(scenarios))
+        if (v.preset === preset) g.append(el('option', { value: k, textContent: v.error ? k + ' · CANNOT BE USED' : v.title, disabled: !!v.error, title: v.error || '' }));
+      return g;
+    };
+    const mine = group('SAVED IN scenarios/saved', false);
+    $(id).replaceChildren(...(draft ? [el('option', { value: '*', textContent: draft.title + ' · EDITED' })] : []), group('PRESETS', true),
+      ...(mine.children.length ? [mine] : []));
+    $(id).value = chosen;
+  }
+}
+function load(id) {
+  const from = id === '*' ? draft : scenarios[id] && scenarios[id].setup;
+  if (!from) return;
+  setup = structuredClone(from);
+  if (!setup.cars) setup.cars = { A: 0, B: 0 };
+  if (id !== '*') for (const v of setup.vehicles) if (v.team) setup.cars[v.team]++;
+  for (const t of 'AB') $('arTask' + t).value = $('suTask' + t).value = setup.tasks[idx(t)];
+  $('suTitle').value = id === '*' || scenarios[id].preset ? '' : setup.title;
+  replace = '';
+  if (!tools().some(([k]) => k === armed)) armed = 'startA';
+  listScenarios(id);
+  drawSetup();
+  return check();
+}
+function changed() {         // the setup is no longer the one in the list
+  if (!setup) return;
+  draft = structuredClone(plan());
+  try { sessionStorage.setItem('cns-setup', JSON.stringify(draft)); } catch (e) { }
+  if ($('suScen').value !== '*') listScenarios('*');
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(check, 200);
+  drawMap();
+  room();
+  render();
+}
+async function check() {
+  const asked = JSON.stringify(plan()), mine = ++checks, r = await post('/api/setup/check', { setup: plan() });
+  if (mine !== checks || asked !== JSON.stringify(plan())) return;        // changed meanwhile, the next check is on its way
+  bad = !!r.error;
+  said = r.error || r.notes.join(' ');
+  $('suText').textContent = r.win || '';
+  kept = !!r.kept;
+  if ($('suAnew')) $('suAnew').hidden = !kept;
+  if (setup.construction && r.setup && setup.construction.teams.some(x => !x.plots.length)) {
+    setup.construction = r.setup.construction;        // the plots that the server chose
+    if (!$('suPage').hidden) { const p = plotOf(plotsFor('A')[0]); goTo([p.x, p.z], 900); }
+    drawPlaces(); drawMap();
+  }
+  if (r.auto) {
+    auto = r.auto;
+    for (const t of 'AB') {
+      if (setup.sides[idx(t)] === auto[idx(t)]) setup.sides[idx(t)] = '';     // follows the roles until the owner gives a name
+      $('suName' + t).placeholder = auto[idx(t)];
+      if (document.activeElement !== $('suName' + t)) $('suName' + t).value = setup.sides[idx(t)];
+    }
+  }
+  render();
+}
+async function save() {
+  clearTimeout(checkTimer); checks++;    // the answer of a check would replace the one to this
+  const title = $('suTitle').value.trim(), r = await post('/api/setup/save', { setup: plan(), title, replace: replace === title });
+  if (r.error) {
+    replace = r.error.startsWith('EXISTS: ') ? title : '';
+    said = r.error.replace('EXISTS: ', ''); bad = true;
+  } else {
+    draft = null;
+    sessionStorage.removeItem('cns-setup');
+    await loadScenarios(r.name);
+    said = 'Saved as scenarios/saved/' + r.name + '.json. ' + said;
+  }
+  render();
+}
+
+// ---- teams
+function room() {
+  for (const t of 'AB') $('suRoom' + t).textContent = 'CHARACTERS (' + (count('A') + count('B')) + ' OF ' + builder.limits.players + ')';
+}
+function setCount(t, n) {
+  const have = men(t), other = count(t === 'A' ? 'B' : 'A'), last = have[have.length - 1];
+  n = Math.max(1, Math.min(builder.limits.players - other, Math.round(n) || have.length));
+  for (let i = have.length; i < n; i++) setup.agents.push({ id: t + (i + 1), role: last.role, team: last.team });
+  const gone = new Set(have.slice(n).map(a => a.id));
+  setup.agents = setup.agents.filter(a => !gone.has(a.id));
+  drawTeam(t);
+  changed();
+}
+const setCars = (t, n) => { setup.cars[t] = Math.max(0, Math.min(10, Math.round(n) || 0)); $('suCars' + t).value = setup.cars[t]; changed(); };
+const roleSelect = (role, label) => {
+  const s = el('select', { ariaLabel: label }, ...Object.entries(builder.roles).map(([k, r]) => new Option(r.name, k)));
+  s.value = role;
+  return s;
+};
+function drawTeam(t) {
+  $('suCount' + t).value = count(t);
+  $('suCars' + t).value = setup.cars[t];
+  $('suName' + t).value = setup.sides[idx(t)];
+  const box = $('suMen' + t);
+  const link = el('button', { id: 'suLink' + t, textContent: 'CONNECT THE OWN MODELS', title: 'With the keys that the server already holds for the same address', hidden: true });
+  link.addEventListener('click', async () => {
+    for (const a of men(t)) if (a.model && !linked(a)) await connectOwn(a);
+  });
+  box.replaceChildren(link, ...men(t).map(row));
+  for (const a of men(t)) if (a.model) addCard(a);
+}
+function row(a) {
+  const pic = el('span', { style: 'display:flex' }, icon(a.role)), role = roleSelect(a.role, 'Role of ' + a.id);
+  role.addEventListener('change', () => { a.role = role.value; pic.replaceChildren(icon(a.role)); changed(); });
+  const own = el('select', { ariaLabel: 'Model of ' + a.id }, new Option('TEAM MODEL', ''), new Option('OWN MODEL', '1'));
+  own.value = a.model ? '1' : '';
+  own.addEventListener('change', () => {
+    if (own.value) { const m = held(a.id) || held(a.id[0]); a.model = { provider: m.provider, base_url: m.base_url, model: m.model }; addCard(a); }
+    else { delete a.model; $('arCard' + a.id).remove(); if (held(a.id)) send('/api/connect', { team: a.id[0], unit: a.id }); }
+    changed();
+  });
+  const task = el('input', { type: 'text', maxLength: 1000, value: a.task || '', placeholder: 'Own task (optional)', ariaLabel: 'Own task of ' + a.id, autocomplete: 'off', spellcheck: false });
+  task.addEventListener('input', () => { if (task.value.trim()) a.task = task.value; else delete a.task; changed(); });
+  return el('div', { className: 'man', id: 'suMan' + a.id }, el('div', { className: 'top' }, pic, el('b', { textContent: a.id }), role, own), task);
+}
+
+// ---- a model for one character: a copy of the model card of its team
+const same = (m, s) => s && ['provider', 'base_url', 'model'].every(k => m[k] === s[k]);
+const linked = a => same(a.model, held(a.id));
+function addCard(a) {
+  const c = $('arCard' + a.id[0]).cloneNode(true);
+  for (const e of [c, ...c.querySelectorAll('[id],[for]')]) {
+    if (e.id) e.id = e.id.slice(0, -1) + a.id;
+    if (e.htmlFor) e.htmlFor = e.htmlFor.slice(0, -1) + a.id;
+  }
+  c.querySelector('h2').textContent = a.id + ' · MODEL';
+  c.querySelector('textarea').value = '';
+  $('suMan' + a.id).append(c);
+  wire(a.id);
+  fillCard(a.id, linked(a) ? held(a.id) : a.model);        // clears the copied key field, too
+  if (a.model.model) $('arModel' + a.id).value = a.model.model;
+  const note = () => {
+    a.model = { provider: $('arProv' + a.id).value, base_url: address(a.id), model: tidy($('arModel' + a.id).value) };
+    changed();
+  };
+  c.addEventListener('change', note);
+  c.addEventListener('input', e => { if (e.target.id !== 'arKey' + a.id) note(); });
+}
+function took(id, login) {      // the server has it: the address in the form in which the server keeps it
+  const a = setup.agents.find(x => x.id === id);
+  if (!a || !login) return;
+  a.model = login;
+  if ($('arUrl' + id)) showUrl(id, login.base_url);
+  changed();
+}
+async function connectOwn(a) {
+  const r = await post('/api/connect', { team: a.id[0], unit: a.id, ...a.model });
+  if (r.error) hint(a.id, r.error, 'bad'); else { hint(a.id, ''); took(a.id, r.login); }
+}
+function drawOwn() {
+  if (!setup) return;
+  for (const t of 'AB') {
+    let open = 0;
+    for (const a of men(t)) {
+      const bar = $('arState' + a.id), s = held(a.id);
+      if (!a.model || !bar) continue;
+      const good = linked(a) && !$('arKey' + a.id).value;
+      if (!good) open++;
+      put2(bar, good ? s.text : 'NOT CONNECTED · PRESS RUN');
+      bar.title = good ? s.detail : '';
+      paint(bar, COLOURS[good ? s.phase : 'offline']);
+      keyHint(a.id);
+    }
+    if ($('suLink' + t)) $('suLink' + t).hidden = !open;
+  }
+}
+
+// ---- the characters under the task boxes
+function crew(t, on) {
+  const rows = on ? state.match.roster.filter(r => r.side === t) : setup ? men(t) : [], box = $('arCrew' + t);
+  const key = rows.map(r => r.id + r.role).join();
+  if (box.dataset.key !== key) {
+    box.dataset.key = key;
+    box.replaceChildren(...rows.map(r => {
+      const b = el('button', {}, icon(r.role), el('span'));
+      b.addEventListener('click', () => running() ? send('/api/camera', { view: r.id }) : openSetup());
+      return b;
+    }));
+  }
+  rows.forEach((r, i) => {
+    const b = box.children[i], what = builder ? roleName(r.role) : r.role;
+    put2(b.lastChild, r.id + ' ' + (on ? (r.out || r.act || what).toUpperCase() : what.toUpperCase()));
+    b.title = what + (on ? ' · health ' + Math.round(r.health) + ' · $' + r.cash + (r.wanted ? ' · wanted' : '') + (r.out ? ' · ' + r.out : '') : r.model ? ' · own model' : '');
+    b.classList.toggle('out', !!r.out);
+    b.setAttribute('aria-pressed', !!on && state.match.camera === r.id);
+  });
+}
+
+// ---- places and win condition
+function setSpot(tool, v) {
+  const w = setup.win;
+  if (tool === 'startA' || tool === 'startB') {
+    const t = tool[5];
+    if (v) { setup.teams[idx(t)].start = v; for (const a of men(t)) delete a.spawn; }
+  } else if (tool === 'escape') setup.escape_point = v;
+  else if (tool === 'points') { if ((w.points = w.points || []).length < 16) w.points.push(v); }
+  else if (tool.startsWith('man:')) setup.agents.find(a => a.id === tool.slice(4)).spawn = v;
+  else w[tool] = v;
+  drawPlaces();
+  changed();
+}
+function placeSelect(value, onPick, empty) {
+  const s = el('select');
+  if (!value || empty) s.append(new Option(empty || 'CHOOSE, OR CLICK THE MAP', ''));
+  if (Array.isArray(value)) s.append(new Option(spotName(value), '#'));
+  for (const [kind, label] of Object.entries(KINDS)) {
+    const here = builder.world.places.filter(p => p.kind === kind);
+    if (here.length) s.append(el('optgroup', { label }, ...here.map(p => new Option(p.name, p.name))));
+  }
+  s.value = !value ? '' : Array.isArray(value) ? '#' : value;
+  s.addEventListener('change', () => { if (s.value && s.value !== '#') onPick(s.value); });
+  return s;
+}
+function tools() {
+  const w = setup.win.type;
+  return [['startA', 'START A'], ['startB', 'START B'], ...(setup.construction ? [['plotsA', 'PLOTS A'], ['plotsB', 'PLOTS B']] : []), ...({ escape: [['escape', 'ESCAPE POINT']], reach: [['point', 'GOAL']],
+    deliver: [['pickup', 'PICKUP'], ['drop', 'DELIVERY']], race: [['points', 'ADD CHECKPOINT']] }[w] || []),
+    ...setup.agents.filter(a => !isPlayer(a)).map(a => ['man:' + a.id, a.id.toUpperCase()])];
+}
+let fields = 0;
+function field(label, control) {
+  control.id = 'suField' + fields++;
+  return el('div', { className: 'stack' }, el('label', { htmlFor: control.id, textContent: label }), control);
+}
+function amount(label, k, first, low, high) {
+  const w = setup.win;
+  if (w[k] === undefined) w[k] = first;
+  const i = el('input', { type: 'number', min: low, max: high, value: w[k] });
+  i.addEventListener('input', () => { w[k] = i.value === '' ? null : +i.value; changed(); });
+  return field(label, i);
+}
+function drawPlaces() {
+  for (const t of 'AB') {
+    const s = placeSelect(setup.teams[idx(t)].start, v => setSpot('start' + t, v), setup.teams[idx(t)].start ? '' : 'AS IN THE SCENARIO');
+    s.id = 'suStart' + t;
+    $('suStart' + t).replaceWith(s);
+  }
+  $('suTools').replaceChildren(...tools().map(([k, label]) => {
+    const b = el('button', { textContent: label });
+    b.setAttribute('aria-pressed', k === armed);
+    b.addEventListener('click', () => { armed = k; drawPlaces(); });
+    return b;
+  }));
+  drawWorks();
+  const w = setup.win, box = $('suGoal'), rows = [];
+  const pick = (label, k, v) => field(label, placeSelect(v, p => setSpot(k, p)));
+  const pair = (...k) => el('div', { className: 'pair' }, ...k);
+  fields = 0;
+  if (w.type === 'escape') rows.push(pick('ESCAPE POINT', 'escape', setup.escape_point));
+  if (w.type === 'reach') rows.push(pair(pick('PLACE TO REACH', 'point', w.point), amount('RADIUS (M)', 'radius', 8, 2, 100)));
+  if (w.type === 'cash') rows.push(amount('AMOUNT ($)', 'amount', 500, 1, 100000));
+  if (w.type === 'survive') rows.push(amount('SECONDS TO SURVIVE', 'time', 60, 5, 3600));
+  if (w.type === 'deliver') rows.push(pair(pick('PICKUP', 'pickup', w.pickup), pick('DELIVERY', 'drop', w.drop)),
+    pair(amount('ITEMS', 'count', 3, 1, 50), amount('RADIUS (M)', 'radius', 8, 2, 100)));
+  if (w.type === 'race') {
+    w.points = w.points || [];
+    w.points.forEach((p, i) => {
+      const off = el('button', { textContent: 'REMOVE', ariaLabel: 'Remove checkpoint ' + (i + 1) });
+      off.addEventListener('click', () => { w.points.splice(i, 1); drawPlaces(); changed(); });
+      rows.push(el('div', { style: 'display:flex;align-items:center;gap:8px;font-size:12px' },
+        el('span', { style: 'flex:1', textContent: (i + 1 === w.points.length ? 'FINISH: ' : i + 1 + ': ') + spotName(p) }), off));
+    });
+    rows.push(pair(field('ADD A CHECKPOINT', placeSelect('', p => setSpot('points', p))), amount('RADIUS (M)', 'radius', 8, 2, 100)));
+  }
+  if (builder.wins[w.type].one) {
+    const s = el('select', {}, new Option('BOTH TEAMS', ''), new Option('ONLY TEAM A, TEAM B MUST PREVENT IT', 'A'), new Option('ONLY TEAM B, TEAM A MUST PREVENT IT', 'B'));
+    s.value = !w.team ? '' : 'AB'[+(w.team === setup.teams[1].name)];
+    s.addEventListener('change', () => { if (s.value) w.team = setup.teams[idx(s.value)].name; else delete w.team; changed(); });
+    rows.push(field('WHO CAN WIN THIS WAY', s));
+  }
+  box.replaceChildren(...rows);
+  $('suRest').replaceChildren(...setup.agents.filter(a => !isPlayer(a)).map(a => {
+    const role = roleSelect(a.role, 'Role of ' + a.id), at = placeSelect(a.spawn, p => setSpot('man:' + a.id, p)), off = el('button', { textContent: 'REMOVE', ariaLabel: 'Remove ' + a.id });
+    at.ariaLabel = 'Place of ' + a.id;
+    role.addEventListener('change', () => { a.role = role.value; drawPlaces(); changed(); });
+    off.addEventListener('click', () => { setup.agents = setup.agents.filter(b => b !== a); if (armed === 'man:' + a.id) armed = 'startA'; drawPlaces(); changed(); });
+    return el('div', { style: 'display:flex;align-items:center;gap:8px' }, icon(a.role), el('b', { textContent: a.id.toUpperCase(), style: 'font-size:12px;flex:0 0 48px' }), role, at, off);
+  }));
+  $('suMore').disabled = setup.agents.filter(a => !isPlayer(a)).length >= builder.limits.bystanders;
+}
+// ---- construction
+const plotOf = id => builder.world.plots.find(p => p.id === id);
+const plotsFor = t => setup.construction.teams[idx(t)].plots;
+function setBuilding(on) {
+  const l = builder.limits;
+  if (!on) delete setup.construction;
+  else if (!setup.construction)         // the server chooses plots near the start of TEAM A, see check()
+    setup.construction = { money: l.money.default, workers: l.workers.default, blueprints: Object.keys(builder.blueprints), teams: setup.teams.map(t => ({ team: t.name, plots: [] })) };
+}
+function complain(text) { said = text; bad = true; render(); }
+function togglePlot(t, id) {
+  const mine = plotsFor(t), other = plotsFor(t === 'A' ? 'B' : 'A'), most = builder.limits.plots.max;
+  if (mine.includes(id)) {
+    if (mine.length === 1) return complain('TEAM ' + t + ' needs a plot. Choose another one before you remove plot ' + id + '.');
+    mine.splice(mine.indexOf(id), 1);
+  } else if (other.includes(id) && other.length === 1) return complain('Plot ' + id + ' is the only one of the other team.');
+  else if (mine.length >= most) return complain('A team can have ' + most + ' plots at most.');
+  else { if (other.includes(id)) other.splice(other.indexOf(id), 1); mine.push(id); }
+  drawPlaces(); changed();
+}
+function drawWorks() {
+  const c = setup.construction, box = $('suWorks'), l = builder.limits;
+  $('suBuild').checked = !!c;
+  box.hidden = !c;
+  if (!c) { box.replaceChildren(); return; }
+  const value = (label, k) => {
+    const i = el('input', { type: 'number', min: l[k].min, max: l[k].max, value: c[k], id: 'suWorks_' + k });
+    i.addEventListener('input', () => { c[k] = i.value === '' ? null : +i.value; changed(); });
+    return el('div', { className: 'stack' }, el('label', { htmlFor: i.id, textContent: label }), i);
+  };
+  const kinds = el('div', { className: 'chips', role: 'group', ariaLabel: 'Buildings that are allowed' }, ...Object.entries(builder.blueprints).map(([k, b]) => {
+    const e = el('button', { textContent: b.name.toUpperCase() + ' $' + b.cost, title: 'What the material of this building costs' });
+    e.setAttribute('aria-pressed', c.blueprints.includes(k));
+    e.addEventListener('click', () => {
+      const next = Object.keys(builder.blueprints).filter(n => (n === k) !== c.blueprints.includes(n));
+      if (!next.length) return complain('At least one building must be allowed.');
+      c.blueprints = next; drawWorks(); changed();
+    });
+    return e;
+  }));
+  const plots = t => {
+    const add = el('select', { ariaLabel: 'Add a plot for TEAM ' + t, style: 'flex:1 1 160px;width:auto' }, new Option('ADD A PLOT, OR CLICK THE MAP', '')), regions = {};
+    for (const p of builder.world.plots) if (!plotsFor(t).includes(p.id)) (regions[p.region] = regions[p.region] || []).push(p);
+    for (const [r, list] of Object.entries(regions)) add.append(el('optgroup', { label: r }, ...list.map(p => new Option('PLOT ' + p.id + ' · ' + r, p.id))));
+    add.addEventListener('change', () => { if (add.value) togglePlot(t, +add.value); });
+    return el('div', { className: 'chips' }, el('b', { textContent: 'TEAM ' + t, style: 'font-size:12px;align-self:center' }), ...plotsFor(t).map(id => {
+      const b = el('button', { className: t, textContent: 'PLOT ' + id + ' \u00d7', ariaLabel: 'Remove plot ' + id + ' of TEAM ' + t, title: (plotOf(id) || {}).region || '' });
+      b.addEventListener('click', () => togglePlot(t, id));
+      return b;
+    }), add);
+  };
+  const save = el('input', { type: 'checkbox', id: 'suWorks_save', checked: !!c.save }), anew = el('button', { id: 'suAnew', textContent: 'START ANEW', hidden: !kept,
+    title: 'Delete the saved buildings of this match', style: 'align-self:flex-start;min-height:32px' });
+  save.addEventListener('change', () => { if (save.checked) c.save = true; else delete c.save; changed(); });
+  anew.addEventListener('click', async () => { const r = await post('/api/setup/forget', { setup: plan() }); if (r.error) return complain(r.error); check(); });
+  box.replaceChildren(el('label', { className: 'tick', htmlFor: save.id }, save, el('span', {}, el('b', { textContent: 'SAVE CONSTRUCTION' }), ' the next match with this name goes on with the buildings')), anew,
+    el('div', { className: 'pair' }, value('STARTING MONEY ($)', 'money'), value('HIRED WORKERS PER TEAM', 'workers')),
+    el('span', { textContent: 'ALLOWED BUILDINGS', style: 'font-size:11px;color:#A3A3A3' }), kinds, plots('A'), plots('B'));
+}
+const crimesOf = () => { const w = builder.wins[setup.win.type]; return needsCrime() || (typeof setup.crimes === 'boolean' ? setup.crimes : w.crimes); };
+const needsCrime = () => ['cash', 'most_cash'].includes(setup.win.type);      // the only way to money there
+function drawCrimes() { $('suCrimes').checked = crimesOf(); $('suCrimes').disabled = needsCrime(); }
+function drawPace() { for (const t of 'AB') if (document.activeElement !== $('suPace' + t)) $('suPace' + t).value = (setup.pace || [0, 0])[idx(t)]; }
+function setPace(sides, seconds) {
+  const pace = [...(setup.pace || [0, 0])];
+  for (const t of sides) pace[idx(t)] = seconds;
+  if (pace.some(p => p)) setup.pace = pace; else delete setup.pace;
+  drawPace(); changed();
+}
+function drawSetup() {
+  for (const t of 'AB') drawTeam(t);
+  $('suWin').replaceChildren(...Object.entries(builder.wins).map(([k, w]) => new Option(w.name.toUpperCase(), k)));
+  $('suWin').value = setup.win.type;
+  $('suLimit').value = Math.round(setup.time_limit / 0.6) / 100;
+  $('suCops').checked = !!setup.game_police;
+  $('suStep').checked = !!setup.step;
+  $('suSafe').checked = !!setup.traffic_safe;
+  drawCrimes(); drawPace();
+  room();
+  drawPlaces();
+  drawMap();
+  drawOwn();
+}
+
+// ---- map
+const map = $('suMap'), ink = map.getContext('2d'), look = { x: 0, z: 0, s: 0 };
+let grab = null;
+const sx = x => (x - look.x) * look.s + map.width / 2, sz = z => (z - look.z) * look.s + map.height / 2;
+const under = e => {
+  const r = map.getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width * map.width, (e.clientY - r.top) / r.height * map.height];
+};
+const world = ([x, y]) => [(x - map.width / 2) / look.s + look.x, (y - map.height / 2) / look.s + look.z];
+function zoom(by, at) {
+  const p = at && world(at), least = map.width / (2 * builder.world.half);
+  look.s = Math.max(least, Math.min(3, look.s * by));
+  if (p) { const q = world(at); look.x += p[0] - q[0]; look.z += p[1] - q[1]; }
+  keepIn(); drawMap();
+}
+function keepIn() {
+  const room = Math.max(0, builder.world.half - map.width / look.s / 2);
+  look.x = Math.max(-room, Math.min(room, look.x)); look.z = Math.max(-room, Math.min(room, look.z));
+}
+function goTo(v, wide) {
+  const p = where(v);
+  if (p) { look.x = p[0]; look.z = p[1]; look.s = map.width / wide; keepIn(); }
+}
+function terrain(pen, c, at) {        // land, water and roads around the point at, at.s pixels for a metre
+  const w = builder.world, cell = w.cell * at.s, sx = x => (x - at.x) * at.s + c.width / 2, sz = z => (z - at.z) * at.s + c.height / 2;
+  pen.fillStyle = '#12160F'; pen.fillRect(0, 0, c.width, c.height);
+  w.ground.forEach((line, j) => {
+    const y = sz(j * w.cell - w.half);
+    if (y > c.height || y + cell < 0) return;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '.') continue;
+      const x = sx(i * w.cell - w.half);
+      if (x > c.width || x + cell < 0) continue;
+      pen.fillStyle = line[i] === '~' ? '#12324F' : '#182415';
+      pen.fillRect(x, y, cell + 1, cell + 1);
+    }
+  });
+  pen.strokeStyle = '#6B6B6B'; pen.lineWidth = Math.max(1, Math.min(10, 9 * at.s));
+  pen.beginPath();
+  for (let i = 0; i < w.roads.length; i += 4) {
+    const x1 = sx(w.roads[i]), y1 = sz(w.roads[i + 1]), x2 = sx(w.roads[i + 2]), y2 = sz(w.roads[i + 3]);
+    if (Math.max(x1, x2) < 0 || Math.min(x1, x2) > c.width || Math.max(y1, y2) < 0 || Math.min(y1, y2) > c.height) continue;
+    pen.moveTo(x1, y1); pen.lineTo(x2, y2);
+  }
+  pen.stroke();
+}
+function drawMap() {
+  if (!setup || $('suPage').hidden) return;
+  const w = builder.world;
+  terrain(ink, map, look);
+  ink.textAlign = 'center'; ink.textBaseline = 'middle';
+  const taken = [];
+  for (const p of w.places) {
+    if (p.kind !== 'city' && look.s < { town: 0.09, landmark: 0.16, district: 0.2, shop: 0.3 }[p.kind]) continue;
+    ink.font = (p.kind === 'city' ? '600 18px' : '14px') + " 'IBM Plex Mono', monospace";
+    const x = sx(p.x), y = sz(p.z), half = ink.measureText(p.name).width / 2 + 4;
+    if (x < 0 || y < 0 || x > map.width || y > map.height || taken.some(b => Math.abs(b[0] - x) < b[2] + half && Math.abs(b[1] - y) < 20)) continue;
+    taken.push([x, y, half]);
+    ink.fillStyle = 'rgba(5,5,5,0.75)'; ink.fillRect(x - half, y - 11, 2 * half, 22);
+    ink.fillStyle = p.kind === 'city' ? '#F2F2F2' : '#D4D4D4'; ink.fillText(p.name, x, y + 1);
+  }
+  const mark = (v, text, back, front, size = 15) => {
+    const p = v && where(v);
+    if (!p) return;
+    const x = sx(p[0]), y = sz(p[1]);
+    ink.beginPath(); ink.arc(x, y, size, 0, 7); ink.fillStyle = back; ink.fill(); ink.lineWidth = 2; ink.strokeStyle = '#050505'; ink.stroke();
+    ink.fillStyle = front; ink.font = "700 15px 'IBM Plex Mono', monospace"; ink.fillText(text, x, y + 1);
+  };
+  const g = setup.win;
+  if (g.type === 'race' && g.points) {
+    ink.beginPath(); ink.strokeStyle = '#F2F2F2'; ink.lineWidth = 2; ink.setLineDash([6, 6]);
+    for (const p of g.points.map(where)) if (p) ink.lineTo(sx(p[0]), sz(p[1]));
+    ink.stroke(); ink.setLineDash([]);
+  }
+  if (setup.construction && look.s > 0.05) {
+    ink.font = "700 13px 'IBM Plex Mono', monospace";
+    for (const p of w.plots) {
+      const x = sx(p.x), y = sz(p.z), t = [...'AB'].find(s => plotsFor(s).includes(p.id)), size = t ? 13 : look.s > 0.25 ? 9 : 3;
+      ink.fillStyle = t === 'A' ? '#FF7A1A' : t === 'B' ? '#2F7DFF' : '#FACC15'; ink.fillRect(x - size, y - size, 2 * size, 2 * size);
+      if (size > 3) { ink.fillStyle = '#050505'; ink.fillText(p.id, x, y + 1); }
+    }
+    if (look.s > 0.25) for (const y of w.yards) yardSign(ink, sx(y.x), sz(y.z));
+  }
+  for (const a of setup.agents.filter(b => !isPlayer(b))) mark(a.spawn, '', '#A3A3A3', '#050505', 7);
+  for (const t of 'AB') {
+    const [back, front] = t === 'A' ? ['#FF7A1A', '#140800'] : ['#2F7DFF', '#00122E'], start = setup.teams[idx(t)].start;
+    if (start) mark(start, t, back, front); else men(t).forEach((a, i) => mark(a.spawn, i ? '' : t, back, front, i ? 6 : 15));
+  }
+  if (g.type === 'race') (g.points || []).forEach((p, i) => mark(p, i + 1, '#F2F2F2', '#050505'));
+  if (g.type === 'reach') mark(g.point, '★', '#F2F2F2', '#050505');
+  if (g.type === 'deliver') { mark(g.pickup, 'P', '#F2F2F2', '#050505'); mark(g.drop, 'D', '#F2F2F2', '#050505'); }
+  if (g.type === 'escape') mark(setup.escape_point, 'E', '#F2F2F2', '#050505');
+}
+map.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.3 : 1 / 1.3, under(e)); }, { passive: false });
+map.addEventListener('pointerdown', e => { map.setPointerCapture(e.pointerId); grab = { at: under(e), x: look.x, z: look.z, moved: false }; });
+map.addEventListener('pointermove', e => {
+  const at = under(e), [x, z] = world(at);
+  if (grab) {
+    const dx = at[0] - grab.at[0], dy = at[1] - grab.at[1];
+    if (Math.hypot(dx, dy) > 8) grab.moved = true;
+    if (grab.moved) { look.x = grab.x - dx / look.s; look.z = grab.z - dy / look.s; keepIn(); drawMap(); }
+  }
+  const near = builder.world.places.map(p => [Math.hypot(p.x - x, p.z - z), p.name]).sort((a, b) => a[0] - b[0])[0];
+  $('suAt').textContent = Math.round(x) + ', ' + Math.round(z) + (near[0] < 900 ? ' · ' + (near[0] < 60 ? '' : Math.round(near[0]) + ' m from ') + near[1] : '');
+});
+map.addEventListener('pointerup', e => {
+  const click = grab && !grab.moved, w = builder.world, [x, z] = world(under(e)).map(n => Math.round(n));
+  grab = null;
+  if (!click || Math.max(Math.abs(x), Math.abs(z)) >= w.half) return;
+  if (armed.startsWith('plots')) {
+    const [gap, id] = w.plots.map(p => [Math.hypot(p.x - x, p.z - z), p.id]).sort((a, b) => a[0] - b[0])[0];
+    if (gap * look.s > 40 && gap > 20) complain('There is no building plot here. Plots are the yellow squares; zoom in to see them.'); else togglePlot(armed[5], id);
+    return;
+  }
+  if (w.ground[Math.floor((z + w.half) / w.cell)][Math.floor((x + w.half) / w.cell)] === '~') { complain('That point is in the water. Click on land.'); return; }
+  setSpot(armed, [x, z]);
+});
+map.addEventListener('pointercancel', () => { grab = null; });
+
+// ---- opening and closing, and the controls that stay
+function openSetup() {
+  if (!setup || running()) return;
+  $('suPage').hidden = false;
+  document.querySelector('body > div').hidden = true;
+  scrollTo(0, 0);
+  if (!look.s) { goTo(setup.teams[0].start || men('A')[0].spawn || [0, 0], 2200); look.s = look.s || map.width / 2200; }
+  drawMap(); render();
+  $('suScen').focus();
+}
+function closeSetup() {
+  $('suPage').hidden = true;
+  document.querySelector('body > div').hidden = false;
+  $('arSetup').focus();
+}
+$('arSetup').addEventListener('click', openSetup);
+$('suDone').addEventListener('click', closeSetup);
+$('suPage').addEventListener('keydown', e => { if (e.key === 'Escape') closeSetup(); });
+$('suGo').addEventListener('click', async () => { if (await start()) closeSetup(); });
+$('suSave').addEventListener('click', save);
+$('suIn').addEventListener('click', () => zoom(1.6));
+$('suOut').addEventListener('click', () => zoom(1 / 1.6));
+$('suAll').addEventListener('click', () => { look.x = look.z = 0; zoom(0); });
+for (const id of ['arScen', 'suScen']) $(id).addEventListener('change', () => load($(id).value));
+for (const t of 'AB') {
+  $('suName' + t).addEventListener('input', () => { setup.sides[idx(t)] = $('suName' + t).value.toUpperCase(); changed(); });
+  $('suTask' + t).addEventListener('input', () => { $('arTask' + t).value = $('suTask' + t).value; changed(); });
+  $('suCount' + t).addEventListener('change', () => setCount(t, +$('suCount' + t).value));
+  $('suCars' + t).addEventListener('change', () => setCars(t, +$('suCars' + t).value));
+}
+for (const b of document.querySelectorAll('[data-step]'))
+  b.addEventListener('click', () => {
+    const t = b.dataset.step.slice(-1), by = +b.dataset.by;
+    if (b.dataset.step[1] === 'o') setCount(t, count(t) + by); else setCars(t, setup.cars[t] + by);
+  });
+function setWin(type) {
+  setup.win = { type };
+  setup.crimes = builder.wins[type].crimes;       // each goal has its own usual answer; the owner can change it afterwards
+  if (builder.build_wins.includes(type)) setBuilding(true);
+  $('suWin').value = type;
+  for (const t of 'AB') {       // the task of a scenario speaks of its old goal; one that the owner wrote stays
+    const text = $('suTask' + t).value;
+    if (Object.values(scenarios).some(v => v.setup && v.setup.tasks.includes(text))) $('suTask' + t).value = $('arTask' + t).value = '';
+  }
+  if (type !== 'escape') delete setup.escape_point;
+  armed = (tools()[2] || tools()[0])[0];
+  if (armed.startsWith('man:')) armed = 'startA';
+  drawCrimes(); drawPlaces(); changed();
+}
+$('suWin').addEventListener('change', () => setWin($('suWin').value));
+$('suBuild').addEventListener('change', () => {
+  const on = $('suBuild').checked, builds = builder.build_wins.includes(setup.win.type);
+  setBuilding(on);
+  if (on !== builds) setWin(on ? 'build_first' : 'none'); else { if (armed.startsWith('plots')) armed = 'startA'; drawPlaces(); changed(); }
+});
+$('suLimit').addEventListener('input', () => { setup.time_limit = $('suLimit').value === '' ? null : Math.round($('suLimit').value * 60); changed(); });
+for (const t of 'AB') $('suPace' + t).addEventListener('input', () => setPace(t, Math.max(0, Math.min(600, Math.round(+$('suPace' + t).value) || 0))));
+for (const [id, key] of [['suCops', 'game_police'], ['suCrimes', 'crimes'], ['suStep', 'step'], ['suSafe', 'traffic_safe']]) $(id).addEventListener('change', () => { setup[key] = $(id).checked; changed(); });
+$('suMore').addEventListener('click', () => {
+  let n = 1;
+  while (setup.agents.some(a => a.id === 'w' + n)) n++;
+  setup.agents.push({ id: 'w' + n, role: 'witness', team: 'civilian', spawn: where(setup.teams[0].start || men('A')[0].spawn) || [-268, -114] });
+  armed = 'man:w' + n;
+  drawPlaces(); changed();
+});
+render();
+</script>
+</body>
+</html>

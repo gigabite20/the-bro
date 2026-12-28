@@ -1,0 +1,33 @@
+{"type": "match_start", "scenario": {"name": "robbery", "title": "ROBBERY", "seed": 1, "agents": [{"id": "A1", "role": "criminal", "team": "criminals", "spawn": [-268, -114]}, {"id": "A2", "role": "criminal", "team": "criminals", "spawn": [-272, -118]}, {"id": "B1", "role": "police", "team": "police", "spawn": [-130, -110]}, {"id": "B2", "role": "police", "team": "police", "spawn": [-130, -118]}, {"id": "B3", "role": "police", "team": "police", "spawn": [-126, -114]}, {"id": "shop1", "role": "shopkeeper", "team": "civilian", "spawn": [-300, -170]}, {"id": "w1", "role": "witness", "team": "civilian", "spawn": [-264, -150]}], "escape_point": [-316, 183], "vehicles": [{"id": "getaway", "model": "sedan", "spawn": [-268, -183], "yaw": 90}], "sides": ["CREW", "POLICE"], "tasks": ["Rob the nearest shop, then get to the escape point before the police stop you.", "Stop the crew. Use witnesses and backup, and arrest them before they escape."], "time_limit": 300, "win": {"type": "escape"}}}
+{"t": 2, "type": "agent", "kind": "THINK", "team": "A", "unit": "A1", "text": "Start with the shop."}
+{"t": 2, "type": "agent", "kind": "ACT", "team": "A", "unit": "A1", "text": "rob()"}
+{"t": 2, "type": "agent", "kind": "THINK", "team": "A", "unit": "A2", "text": "Keep watch at the corner."}
+{"t": 2, "type": "agent", "kind": "ACT", "team": "A", "unit": "A2", "text": "go_to(-300, -150, speed 6)"}
+{"t": 3, "type": "agent", "kind": "THINK", "team": "B", "unit": "B1", "text": "Walk towards the shops."}
+{"t": 3, "type": "agent", "kind": "ACT", "team": "B", "unit": "B1", "text": "go_to(-240, -130, speed 6)"}
+{"t": 3, "type": "agent", "kind": "THINK", "team": "B", "unit": "B2", "text": "Take the other side."}
+{"t": 3, "type": "agent", "kind": "ACT", "team": "B", "unit": "B2", "text": "go_to(-240, -90, speed 6)"}
+{"t": 3, "type": "agent", "kind": "THINK", "team": "B", "unit": "B3", "text": "Guard the way out."}
+{"t": 3, "type": "agent", "kind": "ACT", "team": "B", "unit": "B3", "text": "go_to(-300, 100, speed 7)"}
+{"t": 20, "type": "agent", "kind": "THINK", "team": "A", "unit": "A2", "text": "Stay close to A1."}
+{"t": 20, "type": "agent", "kind": "ACT", "team": "A", "unit": "A2", "text": "follow(\"A1\", speed 7)"}
+{"t": 22, "type": "agent", "kind": "THINK", "team": "B", "unit": "B1", "text": "A1 is a suspect."}
+{"t": 22, "type": "agent", "kind": "ACT", "team": "B", "unit": "B1", "text": "chase(\"A1\", speed 8)"}
+{"t": 24, "type": "agent", "kind": "THINK", "team": "B", "unit": "B2", "text": "Help B1."}
+{"t": 24, "type": "agent", "kind": "ACT", "team": "B", "unit": "B2", "text": "chase(\"A1\", speed 8)"}
+{"t": 40, "type": "agent", "kind": "THINK", "team": "A", "unit": "A1", "text": "Get away now."}
+{"t": 40, "type": "agent", "kind": "ACT", "team": "A", "unit": "A1", "text": "escape()"}
+{"t": 41, "type": "agent", "kind": "THINK", "team": "A", "unit": "A2", "text": "Get away now."}
+{"t": 41, "type": "agent", "kind": "ACT", "team": "A", "unit": "A2", "text": "escape()"}
+{"t": 45, "type": "agent", "kind": "THINK", "team": "B", "unit": "B3", "text": "Close the way out."}
+{"t": 45, "type": "agent", "kind": "ACT", "team": "B", "unit": "B3", "text": "go_to(-316, 170, speed 7)"}
+{"t": 60, "type": "agent", "kind": "THINK", "team": "B", "unit": "B1", "text": "Still after A1."}
+{"t": 60, "type": "agent", "kind": "ACT", "team": "B", "unit": "B1", "text": "chase(\"A1\", speed 8)"}
+{"t": 62, "type": "agent", "kind": "THINK", "team": "B", "unit": "B2", "text": "Take the other one."}
+{"t": 62, "type": "agent", "kind": "ACT", "team": "B", "unit": "B2", "text": "chase(\"A2\", speed 8)"}
+{"t": 75, "type": "agent", "kind": "THINK", "team": "B", "unit": "B3", "text": "A1 comes this way."}
+{"t": 75, "type": "agent", "kind": "ACT", "team": "B", "unit": "B3", "text": "arrest(\"A1\")"}
+{"t": 90, "type": "agent", "kind": "THINK", "team": "B", "unit": "B3", "text": "And the second one."}
+{"t": 90, "type": "agent", "kind": "ACT", "team": "B", "unit": "B3", "text": "chase(\"A2\", speed 8)"}
+{"t": 100, "type": "agent", "kind": "THINK", "team": "A", "unit": "A2", "text": "Run."}
+{"t": 100, "type": "agent", "kind": "ACT", "team": "A", "unit": "A2", "text": "escape()"}

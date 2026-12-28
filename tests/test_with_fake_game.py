@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 gigabite20
+"""The agent kit and the dashboard in whole matches, with tests/fake_game.py in the place of the game and the mock models.
+
+    python3 tests/test_with_fake_game.py [--only expression]"""
+import argparse, concurrent.futures, contextlib, json, os, re, socket, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import test_dashboard as T                                                              # noqa: E402  (finds the folders of the kit too)
+from cns_client import CNSClient, WrongVersion                                          # noqa: E402
+from cns_schema import S, VERSION, unknown_texts                                        # noqa: E402
+
+ROOT, FAKE, ERRORS = T.ROOT, T.FAKE, S['errors']
+
+
+@contextlib.contextmanager
+def game(scenario, *options):
+    """(port, file of the log, process) of a fake game that runs"""
+    port, folder = T.free_port(), tempfile.mkdtemp(dir=T.TMP)
+    path = scenario
+    if isinstance(scenario, dict):
+        path = folder + '/scenario.json'
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(scenario, f)
+    p = subprocess.Popen([sys.executable, FAKE, '--cns', str(port), '--cns-scenario', path, '--cns-log', folder + '/log.jsonl', *options])
+    try:
+        T.wait('the port of the game', lambda: listens(port), 10)
+        yield port, folder + '/log.jsonl', p
+    finally:
+        p.terminate()
+        p.wait(10)
+
+
+def listens(port):
+    try:
+        socket.create_connection(('127.0.0.1', port), 0.3).close()
+        return True
+    except OSError:
+        return False
+
+
+def preset(name):
+    return os.path.join(ROOT, 'scenarios', name + '.json')
+
+
+def test_client():
+    """handshake, what is refused, the fields of an observation, and the answers to good and bad orders"""
+    with game(preset('robbery'), '--cns-token', 'secret', '--timescale', '4') as (port, _, _):
+        for more, error in (({'token': 'wrong'}, 'bad token'), ({'token': 'secret', 'agent_id': 'nobody'}, 'unknown agent')):
+            c = CNSClient(port=port, **dict({'agent_id': 'A1'}, **more))
+            try:
+                c.handshake()
+                raise AssertionError('let in: %s' % more)
+            except RuntimeError as e:
+                assert str(e) == error, e
+            c.close()
+        with socket.create_connection(('127.0.0.1', port), 5) as s:
+            s.sendall(json.dumps({'hello': 'cns', 'agent_id': 'A1', 'token': 'secret', 'cns_version': VERSION + 1}).encode() + b'\n')
+            assert json.loads(s.makefile().readline())['error'] == 'wrong cns version'
+        a = CNSClient(port=port, agent_id='A1', token='secret')
+        hello = a.handshake()
+        assert set(hello) == set(S['messages']['welcome']['fields']) and hello['role'] == 'criminal', hello
+        obs = a.recv_obs()
+        assert set(obs) == set(S['observation']) - {'construction'} and not unknown_texts(obs), set(obs) ^ set(S['observation'])
+
+        def answer(**act):
+            a._send(act)
+            return next(m for m in iter(a.recv_message, None) if 'ok' in m)
+        assert answer(action='go_to', x=1, z=2) == {'ok': True, 'action': 'go_to'}
+        refused = [answer(**act).get('error') for act in ({'action': 'dance'}, {}, {'action': 'go_to', 'x': 1}, {'action': 'go_to', 'x': 1e9, 'z': 0}, {'action': 'arrest', 'target': 'B1'}, {'action': 'rob'})]
+        assert refused == ['unknown action', 'missing action', 'go_to needs x and z', 'point outside the world', 'only police can arrest', 'no shop nearby'] and set(refused) <= set(ERRORS), refused
+        a.close()
+    try:
+        from cns_client import check_version
+        check_version({'ok': True, 'cns_version': VERSION + 1})
+        raise AssertionError('a newer game is let in')
+    except WrongVersion as e:
+        assert 'Update the agent kit' in str(e), e
+    return '%d fields of an observation, %d refusals' % (len(obs), len(refused) + 3)
+
+
+def test_rule_bots():
+    """run_match.py: a rule bot for every agent of a preset, to the end; and a preset whose cars come from the dashboard"""
+    out = []
+    for name in ('robbery', 'free_roam'):
+        log = os.path.join(tempfile.mkdtemp(dir=T.TMP), 'log.jsonl')
+        path = preset(name)
+        if name == 'free_roam':                 # ends at its time limit: a short one
+            with open(path, encoding='utf-8') as f:
+                raw = dict(json.load(f), time_limit=20)
+            path = os.path.join(os.path.dirname(log), 'short.json')
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(raw, f)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'agents', 'run_match.py'), path, '--binary', FAKE, '--port', str(T.free_port()), '--timescale', '10', '--log', log, '--map', T.TMP + '/bots-world.json'],
+                           capture_output=True, text=True, timeout=100)
+        said = re.search(r'Match finished: winner (\w*) \((\w+)\)', r.stdout)
+        assert r.returncode == 0 and said and said.group(2) in S['end_reasons'], (r.stdout, r.stderr)
+        out.append('%s: %s' % (name, said.group(2)))
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'agents', 'run_match.py'), preset('robbery'), '--binary', '/nonexistent/game'], capture_output=True, text=True, timeout=20)
+    assert r.returncode and 'THE_BRO_GAME' in r.stderr, r.stderr
+    return ', '.join(out)
+
+
+def test_llm_agent():
+    """llm_agent.py as a program of its own, with the mock server as its model"""
+    env = {k: v for k, v in os.environ.items() if not re.search('KEY|TOKEN|BASE_URL|LLM_', k)}
+    with game(dict(T.match_of(['observer'], ['observer'], {'type': 'reach', 'point': [60, 0]}, [0, 0], [0, 40]), time_limit=60), '--timescale', '2') as (port, log, p):
+        bot = subprocess.Popen([sys.executable, os.path.join(ROOT, 'agents', 'llm_agent.py'), '--port', str(port), '--id', 'A1', '--model', 'mock', '--base-url', T.mock('play')],
+                               env=dict(env, OPENAI_API_KEY=T.KEYS['B']), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            p.wait(60)
+            with open(log, encoding='utf-8') as f:
+                text = f.read()
+        finally:
+            bot.terminate()
+            said = bot.communicate(timeout=10)[0]
+    end = json.loads(text.splitlines()[-1])
+    assert end['type'] == 'scenario_end' and end['reason'] == 'reach' and end['winner_team'] == 0, (end, said[-500:])
+    assert T.KEYS['B'] not in text + said, 'the key is in the log or the output'
+    return 'A1 reached the place after %.0f s' % end['t']
+
+
+def test_dashboard_match():
+    """a robbery in the dashboard from START to the winner; what is recorded, and that no key is in it"""
+    with T.Dash('fake-match', '--binary', FAKE, '--map', T.TMP + '/fake-world.json', '--view', 'off', '--timescale', '4') as d:
+        for side in 'AB':
+            d.connect(side, T.mock('play'))
+            assert d.settled(side)['phase'] == 'online'
+        d.ok('/api/match/start', {'scenario': 'robbery'})
+        T.wait('match', lambda: d.state()['match']['phase'] == 'running', 20)
+        d.ok('/api/camera', {'view': 'A1'})
+        m, rows = T.played(d, 90)
+        kinds = {r['kind'] for r in rows if r['type'] == 'agent'}
+        assert rows[0]['type'] == 'match_start' and rows[-1]['type'] == 'match_end' and rows[-1]['result'] == m['result'], rows[-1]
+        assert m['winner'] in ('A', 'B') and m['winner'] and {'THINK', 'ACT', 'END'} <= kinds, (m, kinds)
+        assert any(r['type'] == 'robbery' for r in rows), 'the crew never robbed the shop'
+    return '%s at %s, %d entries' % (m['result'], m['clock'], len(rows))
+
+
+def test_dashboard_step():
+    """step mode: the game waits for both models"""
+    setup = T.match_of(['criminal'], ['police'], {'type': 'none'}, [0, 0], [60, 0], step=True, time_limit=15)
+    with T.Dash('fake-step', '--binary', FAKE, '--map', T.TMP + '/fake-world-2.json', '--view', 'off') as d:
+        for side in 'AB':
+            d.connect(side, T.mock('play'))
+            d.settled(side)
+        d.ok('/api/match/start', {'setup': setup})
+        m, rows = T.played(d, 45)
+        assert m['result'] == 'TIME UP · NO WINNER' or m['winner'], m
+        assert not any(r['type'] == 'timeout' for r in rows), 'the game did not wait'
+    return '%s at %s' % (m['result'], m['clock'])
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--only', default='')
+    args = ap.parse_args()
+    T.MOCK, failed = T.free_port(), 0
+    models = subprocess.Popen([sys.executable, os.path.join(ROOT, 'agents', 'mock_llm_server.py'), '--port', str(T.MOCK)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def run(test):
+        started = time.time()
+        try:
+            return test.__name__, True, test(), time.time() - started
+        except Exception as e:
+            return test.__name__, False, '%s: %s' % (type(e).__name__, e), time.time() - started
+    try:
+        T.wait('the mock models', lambda: listens(T.MOCK), 10)
+        with concurrent.futures.ThreadPoolExecutor(3) as pool:
+            for done in pool.map(run, [t for t in (test_client, test_rule_bots, test_llm_agent, test_dashboard_match, test_dashboard_step) if re.search(args.only, t.__name__)]):
+                failed += T.report(*done)
+    finally:
+        models.terminate()
+        models.wait()
+    print('FAKE GAME %s' % ('FAIL: %d' % failed if failed else 'PASS'))
+    return bool(failed)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

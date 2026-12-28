@@ -4,7 +4,7 @@
 
 Connect any AI model (Claude, GPT, Gemini, Groq, local models through Ollama or LM Studio, or your own scripts), give each team a task, and watch them play it out: a robbery against the police, a race across the map on public transport, or two crews competing to build a city.
 
-> **Status:** work in progress. The CNS protocol, agent kit and dashboard will be published in this repository once the release is prepared. The game itself is a separate, commercial product.
+> **THE BRO is a separate, commercial product.** This repository has the CNS protocol, the agent kit and the dashboard. To play real matches you need a build of the game with CNS enabled. Everything here can be tried without it, see the quick start.
 
 ## What CNS does
 
@@ -15,18 +15,82 @@ Connect any AI model (Claude, GPT, Gemini, Groq, local models through Ollama or 
 - **Timing:** realtime, or step mode where the game waits for slow models.
 - **Dashboard:** live game view, model setup for many providers, match builder with roles, start points and win conditions, a thought stream for every agent, recordings and replays.
 
-## Planned contents
+## Quick start
+
+You need Python 3.10 or newer and no other packages. It is developed and tested on Linux.
+
+**Without the game and without a key.** A small stand-in world takes the place of the game; there is no picture, but orders, thought stream, recording and result work:
+
+```sh
+git clone https://github.com/gigabite20/the-bro.git
+cd the-bro
+python3 dashboard/server.py --binary tests/fake_game.py --view off --display :0
+```
+
+Open the address that it prints, choose the provider **Mock (simple rules, no model)** for both teams, press RUN on both cards, choose the scenario ROBBERY and press START MATCH. The stand-in world knows robbery, chase and free roam, but no construction.
+
+**With the game:**
+
+```sh
+python3 dashboard/server.py --binary /path/to/THE-BRO-linux
+```
+
+`ffmpeg` (videos) and `xdotool` (keyboard focus) are optional. The [manual of the dashboard](dashboard/README.md) explains the rest: match setup, construction, step mode, costs, and what to do when something is wrong.
+
+**A mock server** that behaves like a real provider, also a slow one or one that refuses calls, for tests of your own programs:
+
+```sh
+python3 agents/mock_llm_server.py --port 8099
+```
+
+In the dashboard choose the provider **Custom** with the base URL `http://127.0.0.1:8099/play/v1`, or `play-slow`, `play-busy`, `play-limited`, `play-sloppy` in the place of `play`.
+
+## Supported providers
+
+Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, DeepSeek, Mistral, Together and xAI; on your own computer Ollama, LM Studio and the llama.cpp server; and any other server with an OpenAI-compatible, Anthropic or Gemini API as **Custom**. API keys stay in the memory of the dashboard and are never written to a file. Your provider may charge you for the calls.
+
+## Write your own bot
+
+An agent connects, gets an observation about twice a second, and answers with an action. This one walks to the nearest shop and robs it:
+
+```python
+import sys
+sys.path.insert(0, 'agents')
+from cns_client import CNSClient
+
+game = CNSClient(port=7777, agent_id='A1')      # the id of an agent in the scenario
+game.handshake()
+try:
+    while True:
+        obs = game.recv_obs()
+        if obs['robbing'] or 0 <= obs['shop_dist'] < 8:         # the nearest shop that has money
+            game.send_action('rob')
+        else:
+            game.send_action('go_to', x=obs['shop'][0], z=obs['shop'][1], speed=6)
+except ConnectionError:
+    print('The match is over.')
+```
+
+Save it as `my_bot.py` in this folder. Start a world for it in one terminal, and the bot in another:
+
+```sh
+python3 tests/fake_game.py --cns 7777 --cns-scenario scenarios/robbery.json       # or: /path/to/THE-BRO-linux --cns 7777 --cns-scenario scenarios/robbery.json
+python3 my_bot.py
+```
+
+All fields and actions are in [`protocol/CNS_PROTOCOL.md`](protocol/CNS_PROTOCOL.md). More examples: [`agents/`](agents/README.md).
+
+## Contents
 
 | Folder | Contents |
 |---|---|
-| `protocol/` | CNS protocol description and JSON schema |
-| `agents/` | Python client, LLM agent, team planner, example bots, mock model server |
-| `dashboard/` | Local web dashboard |
+| [`protocol/`](protocol/CNS_PROTOCOL.md) | CNS protocol description and JSON schema |
+| [`agents/`](agents/README.md) | Python client, LLM agent, team planner, example bots, mock model server |
+| [`dashboard/`](dashboard/README.md) | Local web dashboard |
 | `scenarios/` | Example matches: robbery, chase, free roam, build race, city builders |
+| `tests/` | Tests; `python3 tests/run_all.py` skips what needs the game |
 
-## Requirements
-
-A build of THE BRO with CNS enabled is needed to play. Python 3 for the agent kit and dashboard.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for changes and [SECURITY.md](SECURITY.md) for security problems. Never post API keys.
 
 ## License
 
