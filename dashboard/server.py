@@ -2171,7 +2171,8 @@ def main(argv=None):
     def quit_(*_):
         for s in (signal.SIGINT, signal.SIGTERM):
             signal.signal(s, signal.SIG_IGN)       # a second Ctrl-C must not leave the game running
-        raise KeyboardInterrupt
+        # not an exception: it would hit the server in the middle of a connection, or the lines below before there is somebody to catch it
+        threading.Thread(target=server.shutdown, daemon=True).start()
     for s in (signal.SIGINT, signal.SIGTERM):
         signal.signal(s, quit_)
     for good, name, text in checks(args):
@@ -2180,13 +2181,14 @@ def main(argv=None):
     print('\nCNS dashboard: http://127.0.0.1:%d/?token=%s' % (server.server_port, app.token), flush=True)
     print('Stop it with Ctrl-C.', flush=True)
     try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
+        server.serve_forever(0.1)
     finally:
         app.close()
         server.server_close()
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:           # before the server is there, while the game writes its map
+        sys.exit(130)
