@@ -1,0 +1,37 @@
+{
+ "name": "one_house",
+ "seed": 1,
+ "time_limit": 1500,
+ "goal": "One worker builds a house, alone.",
+ "traffic_safe": true,
+ "agents": [
+  {
+   "id": "me",
+   "role": "worker",
+   "team": "builder",
+   "spawn": [
+    60,
+    -150
+   ]
+  }
+ ],
+ "vehicles": [
+  {
+   "id": "van",
+   "model": "minivan",
+   "spawn": [
+    60,
+    -150
+   ],
+   "yaw": 0
+  }
+ ],
+ "win": {
+  "type": "none"
+ },
+ "construction": {
+  "money": 1000,
+  "workers": 0,
+  "save": true
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "city_builders",
+  "seed": 1,
+  "time_limit": 900,
+  "goal": "Two companies build as much value as they can in 15 minutes.",
+  "traffic_safe": true,
+  "agents": [
+    {"id": "A1", "role": "worker", "team": "north_works"},
+    {"id": "A2", "role": "delivery_driver", "team": "north_works"},
+    {"id": "A3", "role": "worker", "team": "north_works"},
+    {"id": "B1", "role": "worker", "team": "south_works"},
+    {"id": "B2", "role": "delivery_driver", "team": "south_works"},
+    {"id": "B3", "role": "worker", "team": "south_works"}
+  ],
+  "cars": {"A": 2, "B": 2},
+  "win": {"type": "most_built"},
+  "construction": {
+    "money": 4000,
+    "workers": 2,
+    "blueprints": ["garage", "house", "shop", "warehouse", "small_tower"],
+    "teams": [{"team": "north_works", "plots": [21, 24]}, {"team": "south_works", "plots": [23, 22]}]
+  },
+  "title": "CITY BUILDERS",
+  "order": 5,
+  "sides": ["NORTH WORKS", "SOUTH WORKS"],
+  "tasks": [
+    "Build as much value as you can before the time is up.",
+    "Build as much value as you can before the time is up."
+  ]
+}

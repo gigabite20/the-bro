@@ -1,0 +1,1824 @@
+{
+ "about": "The one source of truth of the CNS protocol. After a change run: python3 protocol/update_tables.py  It writes the tables of CNS_PROTOCOL.md. python3 tests/test_contract.py fails when the agent kit, the dashboard, a scenario or the document does not agree with this file.",
+ "cns_version": 4,
+ "units": {
+  "position": "metres; x is east, z is south, y is up",
+  "speed": "metres a second",
+  "time": "seconds of game time",
+  "money": "dollars",
+  "angle": "radians"
+ },
+ "limits": {
+  "agents": 24,
+  "vehicles": 24,
+  "line": 1400,
+  "world": 6400,
+  "race_points": 16,
+  "arrest_s": 3,
+  "shop_closed_s": 300
+ },
+ "roles": {
+  "main": {
+   "kind": "crime",
+   "name": "Main character"
+  },
+  "criminal": {
+   "kind": "crime",
+   "name": "Criminal"
+  },
+  "robber": {
+   "kind": "crime",
+   "name": "Robber"
+  },
+  "runner": {
+   "kind": "crime",
+   "name": "Runner"
+  },
+  "gang": {
+   "kind": "crime",
+   "name": "Rival gang"
+  },
+  "police": {
+   "kind": "law",
+   "name": "Police"
+  },
+  "shopkeeper": {
+   "kind": "civil",
+   "name": "Shopkeeper"
+  },
+  "civilian": {
+   "kind": "civil",
+   "name": "Civilian"
+  },
+  "witness": {
+   "kind": "civil",
+   "name": "Witness"
+  },
+  "taxi_driver": {
+   "kind": "civil",
+   "name": "Taxi driver"
+  },
+  "delivery_driver": {
+   "kind": "civil",
+   "name": "Delivery driver"
+  },
+  "worker": {
+   "kind": "civil",
+   "name": "Worker"
+  },
+  "tourist": {
+   "kind": "civil",
+   "name": "Tourist"
+  },
+  "observer": {
+   "kind": "civil",
+   "name": "Observer"
+  }
+ },
+ "role_aliases": {
+  "cop": "police",
+  "officer": "police",
+  "gangster": "gang",
+  "rival_gang": "gang",
+  "main_character": "main",
+  "taxi": "taxi_driver",
+  "delivery": "delivery_driver",
+  "builder": "worker"
+ },
+ "role_kinds": {
+  "crime": "criminals, with a pistol; police may arrest them at any time",
+  "law": "police, with a pistol",
+  "civil": "unarmed; police may arrest them only after a crime"
+ },
+ "weapons": [
+  "fist",
+  "pistol",
+  "smg",
+  "shotgun",
+  "rifle",
+  "knife",
+  "bat"
+ ],
+ "vehicle_models": [
+  "sedan",
+  "compact",
+  "hatch",
+  "minivan",
+  "pickup",
+  "suv",
+  "wagon",
+  "offroad",
+  "cop",
+  "taxi",
+  "truck"
+ ],
+ "cargo_vans": {
+  "minivan": 20,
+  "pickup": 16,
+  "truck": 40
+ },
+ "materials": {
+  "wood": 10,
+  "bricks": 12,
+  "concrete": 15,
+  "steel": 30,
+  "glass": 25
+ },
+ "stages": [
+  "empty",
+  "foundation",
+  "frame",
+  "walls",
+  "roof"
+ ],
+ "blueprints": {
+  "garage": {
+   "name": "Garage",
+   "work": 60,
+   "materials": [
+    [
+     0,
+     0,
+     6,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     0,
+     8,
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "house": {
+   "name": "House",
+   "work": 120,
+   "materials": [
+    [
+     0,
+     0,
+     8,
+     0,
+     0
+    ],
+    [
+     6,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     0,
+     14,
+     0,
+     0,
+     4
+    ],
+    [
+     6,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "shop": {
+   "name": "Shop",
+   "work": 180,
+   "materials": [
+    [
+     0,
+     0,
+     12,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     0,
+     6,
+     0
+    ],
+    [
+     0,
+     16,
+     0,
+     0,
+     10
+    ],
+    [
+     4,
+     0,
+     0,
+     2,
+     0
+    ]
+   ]
+  },
+  "warehouse": {
+   "name": "Warehouse",
+   "work": 280,
+   "materials": [
+    [
+     0,
+     0,
+     24,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     0,
+     16,
+     0
+    ],
+    [
+     0,
+     20,
+     0,
+     0,
+     4
+    ],
+    [
+     6,
+     0,
+     0,
+     8,
+     0
+    ]
+   ]
+  },
+  "small_tower": {
+   "name": "Small tower",
+   "work": 420,
+   "materials": [
+    [
+     0,
+     0,
+     28,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     6,
+     28,
+     0
+    ],
+    [
+     0,
+     34,
+     0,
+     0,
+     24
+    ],
+    [
+     6,
+     0,
+     6,
+     8,
+     0
+    ]
+   ]
+  }
+ },
+ "construction_rules": {
+  "stage_work": [
+   0.2,
+   0.3,
+   0.3,
+   0.2
+  ],
+  "worker_price": 150,
+  "team_workers": 4,
+  "plot_workers": 3,
+  "yard_reach": 14,
+  "zone_radius": 9,
+  "deliver_reach": 20,
+  "yard_opens": 6,
+  "yard_closes": 21,
+  "unfinished_share": 0.5,
+  "tow_s": 15
+ },
+ "actions": {
+  "go_to": {
+   "does": "walk along the footpaths to a point, or drive there when at the wheel",
+   "params": {
+    "x": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "required": true,
+     "error": "point outside the world"
+    },
+    "z": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "required": true,
+     "error": "point outside the world"
+    },
+    "speed": {
+     "type": "number",
+     "unit": "m/s",
+     "min": 1,
+     "max": 35,
+     "clamp": true,
+     "note": "on foot at most 12, usual 4.5"
+    }
+   },
+   "roles": "all",
+   "until": "it has arrived",
+   "needs": "go_to needs x and z"
+  },
+  "wait": {
+   "does": "stand still; ends a robbery, a way and work on a plot",
+   "params": {},
+   "roles": "all"
+  },
+  "stop": {
+   "does": "the same as wait",
+   "params": {},
+   "roles": "all"
+  },
+  "continue": {
+   "does": "nothing new, go on. No answer, not logged. For step mode, which needs a reply from every agent",
+   "params": {},
+   "roles": "all",
+   "reply": false
+  },
+  "escape": {
+   "does": "go to the escape point of the scenario; criminals leave the game there",
+   "params": {},
+   "roles": "all"
+  },
+  "rob": {
+   "does": "rob the shop within 10 m, on foot; takes 4 s. A shop pays once in 300 s, also when several rob it together",
+   "params": {},
+   "roles": "all"
+  },
+  "arrest": {
+   "does": "arrest somebody within 4 m (7 m when one of the two is in a car); from farther away go there first. It keeps the officer busy for 3 s: no step and no other arrest",
+   "params": {
+    "target": {
+     "type": "id",
+     "required": true,
+     "error": "arrest needs target"
+    }
+   },
+   "roles": [
+    "police"
+   ],
+   "role_error": "only police can arrest"
+  },
+  "fire": {
+   "does": "fire the gun at a target, a point or the nearest enemy",
+   "params": {
+    "target": {
+     "type": "id"
+    },
+    "x": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "error": "point outside the world"
+    },
+    "z": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "error": "point outside the world"
+    }
+   },
+   "roles": "all"
+  },
+  "attack": {
+   "does": "like fire, with whatever weapon is in hand; fists, knife and bat reach only close targets",
+   "params": {
+    "target": {
+     "type": "id"
+    },
+    "x": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "error": "point outside the world"
+    },
+    "z": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "error": "point outside the world"
+    }
+   },
+   "roles": "all"
+  },
+  "equip": {
+   "does": "take a weapon in hand",
+   "params": {
+    "weapon": {
+     "type": "weapon",
+     "required": true,
+     "note": "a name or its number",
+     "error": "unknown weapon"
+    }
+   },
+   "roles": "all"
+  },
+  "enter_vehicle": {
+   "does": "take the wheel of a car within 60 m, walking there first",
+   "params": {
+    "id": {
+     "type": "number",
+     "min": 0,
+     "max": 95,
+     "note": "from vehicles; without it the nearest car within 12 m",
+     "error": "vehicle not found"
+    },
+    "speed": {
+     "type": "number",
+     "unit": "m/s",
+     "min": 1,
+     "max": 12,
+     "clamp": true
+    }
+   },
+   "roles": "all",
+   "until": "it sits in the car"
+  },
+  "exit_vehicle": {
+   "does": "leave the car",
+   "params": {},
+   "roles": "all"
+  },
+  "drive_to": {
+   "does": "drive to a point, a named place or an agent; where the road ends, get out and walk the rest",
+   "params": {
+    "x": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "error": "point outside the world"
+    },
+    "z": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "error": "point outside the world"
+    },
+    "location": {
+     "type": "place"
+    },
+    "target": {
+     "type": "id"
+    },
+    "speed": {
+     "type": "number",
+     "unit": "m/s",
+     "min": 3,
+     "max": 35,
+     "clamp": true,
+     "note": "usual 20"
+    }
+   },
+   "roles": "all",
+   "until": "it has arrived and the vehicle stands still"
+  },
+  "chase": {
+   "does": "go after somebody, on foot or in a car; police arrest as soon as they are in reach",
+   "params": {
+    "target": {
+     "type": "id",
+     "required": true,
+     "error": "target needed"
+    },
+    "speed": {
+     "type": "number",
+     "unit": "m/s",
+     "min": 1,
+     "max": 12,
+     "clamp": true,
+     "note": "on foot"
+    }
+   },
+   "roles": "all",
+   "until": "the target is out"
+  },
+  "follow": {
+   "does": "stay near somebody",
+   "params": {
+    "target": {
+     "type": "id",
+     "required": true,
+     "error": "target needed"
+    },
+    "speed": {
+     "type": "number",
+     "unit": "m/s",
+     "min": 1,
+     "max": 12,
+     "clamp": true
+    }
+   },
+   "roles": "all",
+   "until": "the target is out"
+  },
+  "flee_from": {
+   "does": "get away from somebody",
+   "params": {
+    "target": {
+     "type": "id",
+     "required": true,
+     "error": "target needed"
+    },
+    "speed": {
+     "type": "number",
+     "unit": "m/s",
+     "min": 1,
+     "max": 12,
+     "clamp": true
+    }
+   },
+   "roles": "all",
+   "until": "the target is out"
+  },
+  "hide": {
+   "does": "crouch; others see it only within 6 m. Leaves the car",
+   "params": {},
+   "roles": "all"
+  },
+  "aim": {
+   "does": "aim at a target or a point",
+   "params": {
+    "target": {
+     "type": "id"
+    },
+    "x": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "error": "point outside the world"
+    },
+    "z": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "error": "point outside the world"
+    }
+   },
+   "roles": "all"
+  },
+  "call_backup": {
+   "does": "tell everybody within 400 m where a suspect is",
+   "params": {
+    "target": {
+     "type": "id"
+    },
+    "x": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "error": "point outside the world"
+    },
+    "z": {
+     "type": "number",
+     "unit": "m",
+     "min": -6400,
+     "max": 6400,
+     "error": "point outside the world"
+    }
+   },
+   "roles": [
+    "police",
+    "shopkeeper",
+    "witness"
+   ],
+   "role_error": "role cannot call backup"
+  },
+  "say": {
+   "does": "show a speech bubble for 6 s",
+   "params": {
+    "text": {
+     "type": "text",
+     "required": true,
+     "max": 119,
+     "error": "say needs text",
+     "clamp": true
+    }
+   },
+   "roles": "all"
+  },
+  "board_transport": {
+   "does": "board a train, bus or ferry at a stop",
+   "params": {
+    "stop_id": {
+     "type": "number",
+     "min": 0,
+     "max": 99999,
+     "required": true,
+     "error": "board_transport needs stop_id"
+    },
+    "route": {
+     "type": "number",
+     "min": 0,
+     "max": 99999
+    }
+   },
+   "roles": "all"
+  },
+  "ride_to": {
+   "does": "ride to a stop",
+   "params": {
+    "stop_id": {
+     "type": "number",
+     "min": 0,
+     "max": 99999,
+     "required": true,
+     "error": "ride_to needs stop_id"
+    }
+   },
+   "roles": "all"
+  },
+  "alight": {
+   "does": "leave the train, bus or ferry",
+   "params": {},
+   "roles": "all"
+  },
+  "buy_material": {
+   "does": "buy building material at a builder's yard within 14 m, with the money of the team. It waits at the yard until it is loaded",
+   "params": {
+    "material": {
+     "type": "material",
+     "required": true,
+     "error": "unknown material"
+    },
+    "count": {
+     "type": "number",
+     "unit": "pieces",
+     "min": 1,
+     "max": 200,
+     "required": true,
+     "error": "count needed"
+    }
+   },
+   "roles": "all",
+   "group": "construction"
+  },
+  "load": {
+   "does": "load bought material into the cargo van that stands at the yard, with the agent at the wheel; without material everything that fits",
+   "params": {
+    "material": {
+     "type": "material",
+     "error": "unknown material"
+    },
+    "count": {
+     "type": "number",
+     "unit": "pieces",
+     "min": 1,
+     "max": 200,
+     "error": "count needed"
+    }
+   },
+   "roles": "all",
+   "group": "construction"
+  },
+  "deliver": {
+   "does": "unload a cargo van that stands in the delivery zone or at most 20 m from the edge of the plot, as much as the building still needs; on foot beside the plot, the van that your team has parked there",
+   "params": {
+    "plot": {
+     "type": "number",
+     "min": 1,
+     "max": 999,
+     "required": true,
+     "error": "unknown plot"
+    },
+    "material": {
+     "type": "material",
+     "error": "unknown material"
+    },
+    "count": {
+     "type": "number",
+     "unit": "pieces",
+     "min": 1,
+     "max": 200,
+     "error": "count needed"
+    }
+   },
+   "roles": "all",
+   "group": "construction"
+  },
+  "build": {
+   "does": "start a building on an empty plot of the team",
+   "params": {
+    "plot": {
+     "type": "number",
+     "min": 1,
+     "max": 999,
+     "required": true,
+     "error": "unknown plot"
+    },
+    "blueprint": {
+     "type": "blueprint",
+     "required": true,
+     "error": "unknown blueprint"
+    }
+   },
+   "roles": "all",
+   "group": "construction"
+  },
+  "assign_worker": {
+   "does": "send a worker to a plot, where it works until the building is finished. Without worker: the agent itself when it is a worker, else a free hired one. on false: release",
+   "params": {
+    "plot": {
+     "type": "number",
+     "min": 1,
+     "max": 999,
+     "required": true,
+     "error": "unknown plot"
+    },
+    "worker": {
+     "type": "id"
+    },
+    "on": {
+     "type": "bool"
+    }
+   },
+   "roles": "all",
+   "group": "construction"
+  },
+  "hire_worker": {
+   "does": "hire a worker for $150, at most 4 for a team. It gets out near the plot, walks the last metres and works there, without plot where the team needs it",
+   "params": {
+    "plot": {
+     "type": "number",
+     "min": 1,
+     "max": 999,
+     "error": "unknown plot"
+    }
+   },
+   "roles": "all",
+   "group": "construction"
+  }
+ },
+ "ended": {
+  "arrived": "on foot: it is there; at the wheel: it is there and the vehicle stands still",
+  "no way closer": "the point is inside a house or behind a wall",
+  "arrested the target": "",
+  "target is out": "arrested, dead or gone",
+  "the vehicle is gone": "",
+  "the vehicle is taken": "",
+  "timeout": "step mode: no reply in time",
+  "arrested": "this agent was arrested",
+  "the building is finished": "",
+  "the work is over": "the plot has no more work for this agent"
+ },
+ "waits": {
+  "materials missing": "the next stage needs more pieces on site, see needs: load and deliver them",
+  "money missing": "the same, and the team cannot pay for the pieces that it does not have yet",
+  "workers missing": "the material is there, but nobody works here or is on the way: hire_worker or assign_worker",
+  "workers arriving (ETA {n}s)": "n: whole seconds until the first one begins",
+  "plot blocked": "a vehicle stands where the house is to be. Drive it away; without a driver it is towed away after 15 s"
+ },
+ "intents": [
+  "none",
+  "go",
+  "drive",
+  "chase",
+  "follow",
+  "flee",
+  "hide",
+  "aim",
+  "enter",
+  "work"
+ ],
+ "streets": [
+  "crossing",
+  "north-south street",
+  "east-west street",
+  "slanting street"
+ ],
+ "states": [
+  "idle",
+  "active",
+  "arrested",
+  "escaped",
+  "dead"
+ ],
+ "errors": {
+  "bad handshake": {
+   "in": "handshake"
+  },
+  "bad token": {
+   "in": "handshake"
+  },
+  "unknown agent": {
+   "in": "handshake"
+  },
+  "agent already connected": {
+   "in": "handshake"
+  },
+  "wrong cns version": {
+   "in": "handshake"
+  },
+  "stream off": {
+   "in": "stream"
+  },
+  "stream busy": {
+   "in": "stream"
+  },
+  "no thread": {
+   "in": "stream"
+  },
+  "unknown camera": {
+   "in": "camera"
+  },
+  "unknown plot for the camera": {
+   "in": "camera"
+  },
+  "camera target not found": {
+   "in": "camera"
+  },
+  "not a json object": {
+   "in": "line"
+  },
+  "line too long": {
+   "in": "line"
+  },
+  "too many messages": {
+   "in": "line"
+  },
+  "unknown place": {
+   "in": "scenario, action",
+   "advice": "use the name of a city or town, or x and z"
+  },
+  "scenario not readable": {
+   "in": "scenario"
+  },
+  "unknown role": {
+   "in": "scenario"
+  },
+  "unknown vehicle model": {
+   "in": "scenario"
+  },
+  "unknown win condition": {
+   "in": "scenario"
+  },
+  "point outside the world": {
+   "in": "scenario",
+   "advice": "choose a point inside the city"
+  },
+  "missing action": {
+   "in": "action"
+  },
+  "unknown action": {
+   "in": "action"
+  },
+  "go_to needs x and z": {
+   "in": "action"
+  },
+  "drive_to needs location or x and z": {
+   "in": "action"
+  },
+  "aim needs target or x and z": {
+   "in": "action"
+  },
+  "arrest needs target": {
+   "in": "action",
+   "advice": "name a target from the list"
+  },
+  "target needed": {
+   "in": "action",
+   "advice": "name a target from the list"
+  },
+  "say needs text": {
+   "in": "action"
+  },
+  "ride_to needs stop_id": {
+   "in": "action"
+  },
+  "board_transport needs stop_id": {
+   "in": "action"
+  },
+  "unknown weapon": {
+   "in": "action"
+  },
+  "agent is not active": {
+   "in": "action"
+  },
+  "no escape point": {
+   "in": "action",
+   "advice": "this match has none: see how it is won"
+  },
+  "exit vehicle to rob": {
+   "in": "action",
+   "advice": "exit_vehicle first"
+  },
+  "no shop nearby": {
+   "in": "action"
+  },
+  "shop recently robbed": {
+   "in": "action"
+  },
+  "crimes are off in this match": {
+   "in": "action",
+   "advice": "no robbery, no shots, no car with somebody in it: do something else for the task"
+  },
+  "unknown target": {
+   "in": "action",
+   "advice": "there is no such unit: choose one from the list"
+  },
+  "cannot arrest self": {
+   "in": "action"
+  },
+  "target not arrestable": {
+   "in": "action",
+   "advice": "this one is out: choose another target"
+  },
+  "target not active": {
+   "in": "action",
+   "advice": "this one is out: choose another target"
+  },
+  "only police can arrest": {
+   "in": "action",
+   "advice": "use attack, or go on with the goal"
+  },
+  "same team": {
+   "in": "action"
+  },
+  "police cannot target their own team": {
+   "in": "action",
+   "advice": "choose somebody of the other team"
+  },
+  "police cannot target a civilian who committed no crime": {
+   "in": "action",
+   "advice": "choose a criminal or somebody wanted"
+  },
+  "someone else is in the line of fire": {
+   "in": "action",
+   "advice": "move first, or chase"
+  },
+  "weapon not ready": {
+   "in": "action"
+  },
+  "already in vehicle": {
+   "in": "action",
+   "advice": "use drive_to, or exit_vehicle first"
+  },
+  "vehicle not found": {
+   "in": "action",
+   "advice": "take another car or walk"
+  },
+  "vehicle wrecked": {
+   "in": "action",
+   "advice": "take another car or walk"
+  },
+  "vehicle too far": {
+   "in": "action",
+   "advice": "only cars within 60 m: go nearer or walk"
+  },
+  "driver seat occupied": {
+   "in": "action",
+   "advice": "take another car or walk"
+  },
+  "not in vehicle": {
+   "in": "action",
+   "advice": "enter_vehicle first, or go_to"
+  },
+  "role cannot call backup": {
+   "in": "action",
+   "advice": "use say"
+  },
+  "target is no suspect": {
+   "in": "action",
+   "advice": "call only for criminals and wanted people"
+  },
+  "no construction in this match": {
+   "in": "action",
+   "advice": "this match has no building: see how it is won"
+  },
+  "unknown material": {
+   "in": "action",
+   "advice": "wood, bricks, concrete, steel or glass"
+  },
+  "count needed": {
+   "in": "action",
+   "advice": "say how many pieces, 1 to 200"
+  },
+  "no yard nearby": {
+   "in": "action",
+   "advice": "go to the builder's yard first"
+  },
+  "yard is closed": {
+   "in": "action",
+   "advice": "it opens at 6 in the morning"
+  },
+  "not enough money": {
+   "in": "action",
+   "advice": "buy fewer pieces, only what the plots need"
+  },
+  "not in a cargo van": {
+   "in": "action",
+   "advice": "enter a minivan, pickup or truck first"
+  },
+  "van is not at the yard": {
+   "in": "action",
+   "advice": "drive the van to the yard"
+  },
+  "van must stand still": {
+   "in": "action",
+   "advice": "stop first"
+  },
+  "van is full": {
+   "in": "action",
+   "advice": "deliver what is in the van"
+  },
+  "nothing to load": {
+   "in": "action",
+   "advice": "buy_material first"
+  },
+  "nothing in the van": {
+   "in": "action",
+   "advice": "load at the yard first"
+  },
+  "unknown plot": {
+   "in": "action",
+   "advice": "use the id of a plot from the list"
+  },
+  "van is not at the plot": {
+   "in": "action",
+   "advice": "stop the van in the delivery zone, or at most 20 m from the edge of the plot"
+  },
+  "no job on this plot": {
+   "in": "action",
+   "advice": "build first"
+  },
+  "plot needs none of this": {
+   "in": "action",
+   "advice": "bring what the plot still needs"
+  },
+  "unknown blueprint": {
+   "in": "action",
+   "advice": "choose one from the list"
+  },
+  "blueprint not allowed": {
+   "in": "action",
+   "advice": "choose one that this match allows"
+  },
+  "plot belongs to the other team": {
+   "in": "action",
+   "advice": "use a plot of your own team"
+  },
+  "plot has another job": {
+   "in": "action",
+   "advice": "go on with the building that is there"
+  },
+  "plot is finished": {
+   "in": "action",
+   "advice": "choose another plot"
+  },
+  "unknown worker": {
+   "in": "action",
+   "advice": "name a worker of your team"
+  },
+  "worker role needed": {
+   "in": "action",
+   "advice": "only units with the role worker, or hired ones"
+  },
+  "plot has enough workers": {
+   "in": "action",
+   "advice": "three at a plot are the most"
+  },
+  "no free worker": {
+   "in": "action",
+   "advice": "hire_worker first"
+  },
+  "team has enough workers": {
+   "in": "action",
+   "advice": "four are the most: use those you have"
+  },
+  "bad parameter": {
+   "in": "action",
+   "advice": "numbers as numbers, names as text"
+  },
+  "too many agents": {
+   "in": "scenario"
+  },
+  "unknown team": {
+   "in": "scenario"
+  }
+ },
+ "win": {
+  "escape": {
+   "name": "Escape or arrest",
+   "one_team": false,
+   "crimes": true,
+   "won_by": "criminals when they get away through the escape point, police when they arrest them",
+   "fields": []
+  },
+  "reach": {
+   "name": "Reach a place",
+   "one_team": true,
+   "crimes": false,
+   "won_by": "the first team with somebody at the point",
+   "fields": [
+    "point",
+    "radius"
+   ]
+  },
+  "cash": {
+   "name": "Collect an amount of cash",
+   "one_team": true,
+   "crimes": true,
+   "won_by": "the team whose agents have the amount together",
+   "fields": [
+    "amount"
+   ]
+  },
+  "stop": {
+   "name": "Arrest or stop all of the other team",
+   "one_team": true,
+   "crimes": true,
+   "won_by": "the team that is left when all of the other are arrested or dead",
+   "fields": []
+  },
+  "survive": {
+   "name": "Survive for a time",
+   "one_team": true,
+   "crimes": true,
+   "won_by": "the team with more agents free and alive after the time; with team: that team, if it has any",
+   "fields": [
+    "time"
+   ]
+  },
+  "deliver": {
+   "name": "Deliver items",
+   "one_team": true,
+   "crimes": false,
+   "won_by": "the team that brought count items from pickup to drop; each agent carries one at a time",
+   "fields": [
+    "pickup",
+    "drop",
+    "count",
+    "radius"
+   ]
+  },
+  "race": {
+   "name": "Finish a race",
+   "one_team": true,
+   "crimes": false,
+   "won_by": "the first agent that passed all points in order",
+   "fields": [
+    "points",
+    "radius"
+   ]
+  },
+  "most_cash": {
+   "name": "Most money at the time limit",
+   "one_team": false,
+   "crimes": true,
+   "won_by": "the team with more money at the time limit",
+   "fields": []
+  },
+  "build_first": {
+   "name": "Build race: first to finish",
+   "one_team": false,
+   "crimes": false,
+   "won_by": "the first team that finishes a building; at the time limit the team that has built more value",
+   "fields": []
+  },
+  "most_built": {
+   "name": "City builders: most value built",
+   "one_team": false,
+   "crimes": false,
+   "won_by": "the team that has built more value at the time limit",
+   "fields": []
+  },
+  "none": {
+   "name": "No winner, observe only",
+   "one_team": false,
+   "crimes": false,
+   "won_by": "nobody; the match ends at the time limit",
+   "fields": []
+  }
+ },
+ "win_fields": {
+  "team": {
+   "type": "team",
+   "note": "only this team can win this way, the other one wins by preventing it"
+  },
+  "radius": {
+   "type": "number",
+   "unit": "m",
+   "min": 2,
+   "max": 100,
+   "default": 8
+  },
+  "point": {
+   "type": "spot"
+  },
+  "pickup": {
+   "type": "spot"
+  },
+  "drop": {
+   "type": "spot"
+  },
+  "points": {
+   "type": "spots",
+   "max": 16
+  },
+  "count": {
+   "type": "number",
+   "min": 1,
+   "max": 50,
+   "default": 1
+  },
+  "amount": {
+   "type": "number",
+   "unit": "$",
+   "min": 1,
+   "max": 100000
+  },
+  "time": {
+   "type": "number",
+   "unit": "s",
+   "min": 5,
+   "max": 3600
+  }
+ },
+ "end_reasons": [
+  "escaped",
+  "arrested",
+  "reach",
+  "cash",
+  "stopped",
+  "survive",
+  "deliver",
+  "race",
+  "build_first",
+  "time_limit",
+  "nobody_left"
+ ],
+ "scenario": {
+  "name": {
+   "type": "text",
+   "by": "game"
+  },
+  "seed": {
+   "type": "number",
+   "by": "game",
+   "min": 1,
+   "max": 2147483648
+  },
+  "time_limit": {
+   "type": "number",
+   "unit": "s",
+   "by": "game",
+   "min": 1,
+   "max": 3600
+  },
+  "goal": {
+   "type": "text",
+   "by": "game"
+  },
+  "escape_point": {
+   "type": "spot",
+   "by": "game"
+  },
+  "snap": {
+   "type": "bool",
+   "by": "game",
+   "default": true,
+   "note": "move starts to the nearest footpath"
+  },
+  "game_police": {
+   "type": "bool",
+   "by": "game",
+   "default": false,
+   "note": "officers of the game hunt wanted agents of both teams"
+  },
+  "traffic_safe": {
+   "type": "bool",
+   "by": "game",
+   "default": false,
+   "note": "cars of the traffic cannot hurt agents"
+  },
+  "crimes": {
+   "type": "bool",
+   "by": "game",
+   "note": "false: rob, shots of anybody but police, and pulling a driver out of a car are refused. Without it: true for the win conditions escape, cash, stop, survive and most_cash, false for the others. A file without win counts as escape"
+  },
+  "agents": {
+   "type": "list",
+   "by": "game",
+   "fields": {
+    "id": "text",
+    "role": "role",
+    "team": "text",
+    "spawn": "spot"
+   },
+   "dashboard_fields": {
+    "task": "text",
+    "model": "object"
+   }
+  },
+  "teams": {
+   "type": "list",
+   "by": "game",
+   "fields": {
+    "name": "text",
+    "start": "spot"
+   }
+  },
+  "vehicles": {
+   "type": "list",
+   "by": "game",
+   "fields": {
+    "id": "text",
+    "name": "text",
+    "model": "vehicle",
+    "spawn": "spot",
+    "yaw": "number",
+    "team": "text"
+   }
+  },
+  "win": {
+   "type": "object",
+   "by": "game"
+  },
+  "construction": {
+   "type": "object",
+   "by": "game",
+   "fields": {
+    "money": "number",
+    "workers": "number",
+    "blueprints": "blueprints",
+    "save": "bool",
+    "teams": "list"
+   },
+   "note": "money: at the start for each team; workers: hired ones each team starts with, 0 to 4; blueprints: the allowed ones, without it all; teams: list of {team, plots, blueprint}, blueprint starts a job on the first plot; save: true keeps plots, stages, material, money and hired workers under the name of the scenario, and the next match with this name goes on with them"
+  },
+  "title": {
+   "type": "text",
+   "by": "dashboard"
+  },
+  "sides": {
+   "type": "list",
+   "by": "dashboard"
+  },
+  "tasks": {
+   "type": "list",
+   "by": "dashboard"
+  },
+  "step": {
+   "type": "bool",
+   "by": "dashboard"
+  },
+  "pace": {
+   "type": "list",
+   "by": "dashboard",
+   "note": "for TEAM A and TEAM B: seconds that pass at least between two decisions of its model, 0 for as often as needed. For keys with few requests"
+  },
+  "cars": {
+   "type": "object",
+   "by": "dashboard"
+  },
+  "order": {
+   "type": "number",
+   "by": "dashboard"
+  },
+  "made_by": {
+   "type": "text",
+   "by": "dashboard"
+  }
+ },
+ "construction_fields": {
+  "money": {
+   "min": 0,
+   "max": 100000,
+   "default": 3000
+  },
+  "workers": {
+   "min": 0,
+   "max": 4,
+   "default": 2
+  },
+  "plots": {
+   "min": 1,
+   "max": 4
+  },
+  "save": {
+   "default": false
+  }
+ },
+ "observation": {
+  "id": "own id",
+  "team": "0 or 1 for the teams that play, more for bystanders",
+  "team_name": "",
+  "role": "",
+  "pos": "[x, y, z]",
+  "health": "0 to 100",
+  "weapon": "number, see weapons",
+  "ammo": "rounds in the gun",
+  "action": "the last accepted action, or `arrested`, `escaped` or `dead`",
+  "robbing": "",
+  "rob_progress": "0 to 1",
+  "arrested": "",
+  "escaped": "",
+  "dead": "",
+  "wanted": "committed a crime in this match",
+  "cash": "$ of this agent",
+  "heat": "wanted level 0 to 5",
+  "tick": "simulation steps, 60 a second",
+  "time": "s",
+  "target": "[x, z] of the way",
+  "has_target": "is on a way",
+  "escape": "[x, z] of the escape point, [0, 0] without one",
+  "step": "step mode",
+  "shop": "[x, z] of the nearest shop with money",
+  "shop_dist": "m, -1 without a shop",
+  "in_vehicle": "",
+  "vehicle": "id of the car it sits in, -1 on foot",
+  "vehicle_speed": "m/s",
+  "vehicle_damage": "0 to 1000",
+  "intent": "what it is doing, see intents; none: waits for orders",
+  "intent_target": "id",
+  "ended": "why the last order is over, empty while it goes on",
+  "blocked": "s without getting ahead, 0 below 2 s",
+  "hiding": "",
+  "riding": "in a train, bus or ferry",
+  "area": "city, district or town where it is",
+  "street": "what it is on or beside, see streets; empty away from a road. The streets of this world have no names",
+  "places": "the nearest named places within 300 m, at most 8 and 3 of a kind",
+  "match": "what the match is about, see below",
+  "others": "other agents in sight, at most 24",
+  "vehicles": "the nearest cars in sight and those of its own team wherever they are, at most 8",
+  "says": "what others near said in the last 6 s",
+  "backups": "calls of the last 15 s within 400 m",
+  "nearby_stops": "public transport",
+  "next_departures": "public transport",
+  "locations": "stations and landmarks in sight",
+  "construction": "only in a match with construction, see below"
+ },
+ "observation_parts": {
+  "match": {
+   "win": "type of the win condition",
+   "can_win": "whether the own team can win that way",
+   "crimes": "false: rob, attack and the like are refused",
+   "scores": "[team 0, team 1]",
+   "needed": "the score that wins",
+   "passed": "race: checkpoints passed",
+   "carrying": "deliver: has an item",
+   "goal": "[x, z] to go to next",
+   "goal_dist": "m",
+   "time_left": "s"
+  },
+  "others": {
+   "id": "",
+   "team": "",
+   "role": "",
+   "wanted": "",
+   "pos": "[x, z]",
+   "state": "see states",
+   "vehicle": "id or -1"
+  },
+  "vehicles": {
+   "id": "for enter_vehicle",
+   "model": "name",
+   "pos": "[x, z]",
+   "speed": "m/s",
+   "damage": "0 to 1000",
+   "occupancy": "people in it",
+   "seats": "",
+   "driver": "id of an agent or empty",
+   "name": "its id in the scenario or empty",
+   "cargo_room": "pieces a cargo van can take, 0 for other cars",
+   "cargo": "material in it, by name"
+  },
+  "says": {
+   "id": "",
+   "text": "",
+   "t": "s"
+  },
+  "backups": {
+   "from": "",
+   "target": "id or empty",
+   "pos": "[x, z]",
+   "t": "s"
+  },
+  "locations": {
+   "id": "",
+   "kind": "",
+   "pos": "[x, z]",
+   "dist": "m",
+   "region": ""
+  },
+  "places": {
+   "name": "",
+   "kind": "district, landmark, shop, station, stop or plot",
+   "pos": "[x, z]",
+   "dist": "m"
+  },
+  "construction": {
+   "money": "$ of the team",
+   "yard_pos": "[x, z] of the nearest builder's yard",
+   "yard_dist": "m",
+   "yard_open": "",
+   "stock": "pieces that are paid and wait at the yard, by material",
+   "cargo": "pieces in the van the agent drives, by material",
+   "cargo_room": "pieces that still fit in it, 0 without a cargo van",
+   "workers": "hired workers of the team",
+   "blueprints": "allowed ones",
+   "plots": "all plots of the match"
+  },
+  "plots": {
+   "id": "",
+   "team": "0, 1 or -1 for free",
+   "pos": "[x, z] of the delivery zone, where the van stops",
+   "dist": "m",
+   "blueprint": "name or empty",
+   "stage": "0 to 4",
+   "stage_name": "",
+   "finished": "",
+   "progress": "0 to 1 of the whole building",
+   "site": "pieces on site",
+   "needs": "pieces that must still come, by material",
+   "workers": "at work or on their way",
+   "waits_for": "why the building does not get ahead, see below; empty while it is built, when it is finished and before it is started"
+  }
+ },
+ "events": {
+  "server_start": {
+   "fields": [
+    "protocol",
+    "cns_version",
+    "crimes"
+   ],
+   "note": "crimes: whether they are allowed; a replay takes it from here, and allows them when it is missing"
+  },
+  "vehicle": {
+   "fields": [
+    "name",
+    "car",
+    "model",
+    "x",
+    "z"
+   ]
+  },
+  "spawn": {
+   "fields": [
+    "role",
+    "team",
+    "team_id",
+    "ped"
+   ]
+  },
+  "connect": {
+   "fields": [
+    "tick"
+   ]
+  },
+  "disconnect": {
+   "fields": [
+    "tick"
+   ]
+  },
+  "action": {
+   "fields": [
+    "msg",
+    "tick"
+   ],
+   "note": "with after: true when it was given while the game waited in step mode"
+  },
+  "action_ok": {
+   "fields": [
+    "action"
+   ]
+  },
+  "error": {
+   "fields": [
+    "error"
+   ],
+   "note": "with param for a wrong parameter, with value for a mistake in the scenario"
+  },
+  "timeout": {
+   "fields": [
+    "action",
+    "tick"
+   ]
+  },
+  "robbery": {
+   "fields": [
+    "shop",
+    "cash"
+   ]
+  },
+  "rob_cancel": {
+   "fields": [
+    "reason"
+   ],
+   "reasons": [
+    "left shop",
+    "shop recently robbed"
+   ]
+  },
+  "arrest": {
+   "fields": [
+    "target"
+   ]
+  },
+  "death": {
+   "fields": []
+  },
+  "escape": {
+   "fields": []
+  },
+  "crime": {
+   "fields": [
+    "crime"
+   ],
+   "crimes": [
+    "attack",
+    "carjacking",
+    "robbery"
+   ]
+  },
+  "checkpoint": {
+   "fields": [
+    "n",
+    "of"
+   ]
+  },
+  "pickup": {
+   "fields": []
+  },
+  "delivery": {
+   "fields": [
+    "n",
+    "of"
+   ]
+  },
+  "backup": {
+   "fields": [
+    "target",
+    "x",
+    "z"
+   ]
+  },
+  "construction": {
+   "fields": [
+    "kind",
+    "team"
+   ],
+   "kinds": [
+    "started",
+    "bought",
+    "loaded",
+    "delivered",
+    "hired",
+    "assigned",
+    "released",
+    "stage",
+    "finished"
+   ]
+  },
+  "construction_restored": {
+   "fields": [
+    "state"
+   ],
+   "note": "the match goes on with the buildings of an earlier one, see `save`; a replay takes them from here"
+  },
+  "view": {
+   "fields": [
+    "tick",
+    "eye",
+    "target"
+   ],
+   "note": "where the picture looks from, as far as the traffic around it depends on that; a replay needs it"
+  },
+  "state": {
+   "fields": [
+    "tick",
+    "hash"
+   ],
+   "note": "a check value of all agents, people and cars every 5 s, equal in an exact replay"
+  },
+  "scenario_end": {
+   "fields": [
+    "winner",
+    "winner_team",
+    "reason",
+    "scores"
+   ],
+   "note": "for the win condition escape also with the numbers escaped, arrested and dead"
+  }
+ },
+ "messages": {
+  "hello": {
+   "from": "client",
+   "fields": {
+    "hello": "always \"cns\"",
+    "cns_version": "the version the client was written for",
+    "agent_id": "an agent of the scenario",
+    "token": "when the game was started with --cns-token",
+    "spectator": "true: a camera client",
+    "stream": "true: a picture client",
+    "fps": "picture client: 1 to 60"
+   }
+  },
+  "welcome": {
+   "from": "game",
+   "fields": {
+    "ok": "true",
+    "cns_version": "",
+    "agent": "",
+    "role": "",
+    "team": ""
+   }
+  },
+  "obs": {
+   "from": "game",
+   "fields": {
+    "obs": "see observations"
+   }
+  },
+  "answer": {
+   "from": "game",
+   "fields": {
+    "ok": "true or false",
+    "action": "the accepted action",
+    "error": "why not",
+    "param": "the wrong parameter, when it is one",
+    "worker": "assign_worker: who was sent"
+   }
+  },
+  "camera": {
+   "from": "client",
+   "fields": {
+    "camera": "agent, plot, free or map",
+    "target": "agent: its id",
+    "plot": "plot: its id",
+    "forward": "free: m, at most 60",
+    "right": "free: m",
+    "up": "free: m",
+    "yaw": "free: radians, positive turns left",
+    "pitch": "free: radians, positive looks up"
+   }
+  },
+  "picture": {
+   "from": "game",
+   "fields": {
+    "frame": "",
+    "t": "s",
+    "width": "",
+    "height": "",
+    "size": "bytes of JPEG that follow"
+   }
+  }
+ },
+ "stream": {
+  "TASK": "a team got its task",
+  "ACT": "an order of a model",
+  "THINK": "what a model says about its plan",
+  "SAY": "what a character says",
+  "SEE": "news for a character",
+  "AUTO": "what a character does by itself",
+  "BUY": "construction: material bought or loaded",
+  "DELIVER": "construction: material unloaded at a plot",
+  "BUILD": "construction: buildings, stages and workers",
+  "NOTE": "a hint of the server",
+  "ERROR": "a refused order, or a problem of a model, the game or the server",
+  "END": "the result"
+ }
+}

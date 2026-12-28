@@ -6,3 +6,12 @@ keys.json
 recordings/
 logs/
 *.jsonl
+# made up for the tests, not a recording
+!tests/testdata/invented_match.jsonl
+# written by the dashboard
+saves/
+scenarios/saved/
+dashboard/world.json
+dashboard/world.json.tmp*
+# the game is not part of this repository
+game/

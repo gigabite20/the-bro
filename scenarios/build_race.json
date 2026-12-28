@@ -1,0 +1,28 @@
+{
+  "name": "build_race",
+  "seed": 1,
+  "time_limit": 900,
+  "goal": "Two crews build a house; the first one that finishes wins.",
+  "traffic_safe": true,
+  "agents": [
+    {"id": "A1", "role": "worker", "team": "north_crew"},
+    {"id": "A2", "role": "worker", "team": "north_crew"},
+    {"id": "B1", "role": "worker", "team": "south_crew"},
+    {"id": "B2", "role": "worker", "team": "south_crew"}
+  ],
+  "win": {"type": "build_first"},
+  "construction": {
+    "money": 1000,
+    "workers": 1,
+    "blueprints": ["house"],
+    "teams": [{"team": "north_crew", "plots": [21]}, {"team": "south_crew", "plots": [23]}]
+  },
+  "title": "BUILD RACE",
+  "order": 4,
+  "cars": {"A": 2, "B": 2},
+  "sides": ["NORTH CREW", "SOUTH CREW"],
+  "tasks": [
+    "Build a house on your plot, faster than the other crew.",
+    "Build a house on your plot, faster than the other crew."
+  ]
+}

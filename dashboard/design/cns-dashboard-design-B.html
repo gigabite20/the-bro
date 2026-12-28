@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright 2026 gigabite20 -->
+<meta charset="utf-8">
+<title>CNS Team Arena</title>
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050505}
+a{color:#FF7A1A}a:hover{color:#FFA25C}
+input,textarea,select,button{font-family:inherit}
+input::placeholder,textarea::placeholder{color:#6B6B6B}
+</style>
+<div style="min-height: 100vh; box-sizing: border-box; background: #050505; color: #F2F2F2; font-family: 'IBM Plex Mono', monospace; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; border: 1px solid #262626">
+<div style="flex: 1 1 260px; padding: 12px 16px; background: #FF7A1A; color: #140800; display: flex; flex-direction: column; justify-content: center">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em">TEAM A · CREW</span>
+<span style="font-family: 'Chakra Petch', sans-serif; font-size: 22px; font-weight: 700">$450 · 38 ACTIONS</span>
+</div>
+<div style="flex: 2 1 320px; padding: 10px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<h1 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 26px; letter-spacing: 0.14em">THE BRO · CNS ARENA</h1>
+<span style="font-size: 12px; color: #A3A3A3">ROBBERY · 00:43 · STEP 86/600 · <span style="color: #EF4444">● REC</span></span>
+</div>
+<div style="flex: 1 1 260px; padding: 12px 16px; background: #2F7DFF; color: #00122E; display: flex; flex-direction: column; justify-content: center; text-align: right">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em">TEAM B · POLICE</span>
+<span style="font-family: 'Chakra Petch', sans-serif; font-size: 22px; font-weight: 700">1 ARREST · 41 ACTIONS</span>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch">
+
+<main style="flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<section aria-label="Game view" style="position: relative; overflow: hidden; border: 1px solid #262626; background: #0B0B0B; aspect-ratio: 16 / 9">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%" role="img" aria-label="Live game view: crew car and police car on the map">
+<rect width="1600" height="900" fill="#0D0D0D"></rect>
+<g stroke="#1A1A1A" stroke-width="1"><path d="M0 100H1600M0 200H1600M0 300H1600M0 400H1600M0 500H1600M0 600H1600M0 700H1600M0 800H1600"></path><path d="M100 0V900M200 0V900M300 0V900M400 0V900M500 0V900M600 0V900M700 0V900M800 0V900M900 0V900M1000 0V900M1100 0V900M1200 0V900M1300 0V900M1400 0V900M1500 0V900"></path></g>
+<g stroke="#2B2B2B" stroke-width="26" fill="none"><path d="M0 260H1600"></path><path d="M0 560H1600"></path><path d="M380 0V900"></path><path d="M820 0V900"></path><path d="M1240 0V900"></path></g>
+<path d="M0 760 C 400 700 800 860 1600 760 L1600 900 L0 900 Z" fill="#06223D"></path>
+<path d="M380 120 V560 H820 V780" stroke="#FF7A1A" stroke-width="6" fill="none"></path>
+<path d="M1240 120 V560 H980" stroke="#2F7DFF" stroke-width="6" fill="none"></path>
+<rect x="800" y="540" width="40" height="40" fill="#FF7A1A"></rect>
+<rect x="960" y="540" width="40" height="40" fill="#2F7DFF"></rect>
+<rect x="1220" y="300" width="40" height="40" fill="#2F7DFF" opacity="0.6"></rect>
+<text x="820" y="520" text-anchor="middle" font-family="IBM Plex Mono" font-size="20" font-weight="600" fill="#FF7A1A">A1</text>
+<text x="980" y="520" text-anchor="middle" font-family="IBM Plex Mono" font-size="20" font-weight="600" fill="#2F7DFF">B2</text>
+<text x="1240" y="290" text-anchor="middle" font-family="IBM Plex Mono" font-size="20" font-weight="600" fill="#8FB8FF">B4</text>
+<text x="820" y="830" text-anchor="middle" font-family="IBM Plex Mono" font-size="18" fill="#22C55E">▲ ESCAPE ZONE</text>
+</svg>
+<div style="position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 10px 12px; font-size: 12px">
+<span style="background: #22C55E; color: #031A0B; font-weight: 600; padding: 4px 8px">LIVE 60 FPS</span>
+<span style="background: #0B0B0B; border: 1px solid #FACC15; color: #FACC15; padding: 4px 8px">HEAT 3/5</span>
+</div>
+<div style="position: absolute; bottom: 0; left: 0; display: flex; flex-wrap: wrap">
+<button style="min-height: 40px; padding: 0 14px; border: 0; background: #F2F2F2; color: #050505; font-weight: 600; font-size: 12px; cursor: pointer">CAM: A1</button>
+<button style="min-height: 40px; padding: 0 14px; border: 0; background: #141414; color: #D4D4D4; font-size: 12px; cursor: pointer">CAM: B2</button>
+<button style="min-height: 40px; padding: 0 14px; border: 0; background: #141414; color: #D4D4D4; font-size: 12px; cursor: pointer">FREE</button>
+<button style="min-height: 40px; padding: 0 14px; border: 0; background: #141414; color: #D4D4D4; font-size: 12px; cursor: pointer">MAP</button>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px">
+<section style="border: 1px solid #FF7A1A; background: #0B0B0B; display: flex; flex-direction: column">
+<label for="arTaskA" style="background: #FF7A1A; color: #140800; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; padding: 6px 12px">TASK · TEAM A</label>
+<textarea id="arTaskA" rows="3" style="resize: vertical; background: transparent; color: #F2F2F2; border: 0; padding: 12px; font-size: 13px; line-height: 1.5">Rob the Eastport bank, swap cars at the quay, reach the escape zone before heat 4.</textarea>
+<div style="display: flex; align-items: stretch; border-top: 1px solid #262626">
+<button style="min-height: 44px; padding: 0 18px; border: 0; background: #FF7A1A; color: #140800; font-weight: 700; font-size: 13px; cursor: pointer">RUN ▶</button>
+<div style="flex: 1; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 6px"><span style="font-size: 11px; color: #D4D4D4">RUNNING · drive_to(harbour) · 62%</span><div style="height: 4px; background: #262626"><div style="width: 62%; height: 4px; background: #FF7A1A"></div></div></div>
+</div>
+</section>
+<section style="border: 1px solid #2F7DFF; background: #0B0B0B; display: flex; flex-direction: column">
+<label for="arTaskB" style="background: #2F7DFF; color: #00122E; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; padding: 6px 12px">TASK · TEAM B</label>
+<textarea id="arTaskB" rows="3" style="resize: vertical; background: transparent; color: #F2F2F2; border: 0; padding: 12px; font-size: 13px; line-height: 1.5">Stop the crew. Use witnesses and backup, block the bridges, arrest before the water.</textarea>
+<div style="display: flex; align-items: stretch; border-top: 1px solid #262626">
+<button style="min-height: 44px; padding: 0 18px; border: 0; background: #2F7DFF; color: #00122E; font-weight: 700; font-size: 13px; cursor: pointer">RUN ▶</button>
+<div style="flex: 1; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 6px"><span style="font-size: 11px; color: #D4D4D4">RUNNING · chase(A1) · 48%</span><div style="height: 4px; background: #262626"><div style="width: 48%; height: 4px; background: #2F7DFF"></div></div></div>
+</div>
+</section>
+</div>
+</main>
+
+<aside style="flex: 1 1 280px; min-width: 0; max-width: 340px; display: flex; flex-direction: column; gap: 14px">
+<section style="border: 1px solid #262626; background: #0B0B0B; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0 0 4px; font-family: 'Chakra Petch', sans-serif; font-size: 16px; color: #FF7A1A; letter-spacing: 0.08em">TEAM A · MODEL</h2>
+<label for="arProvA" style="font-size: 11px; color: #A3A3A3">PROVIDER</label>
+<select id="arProvA" style="min-height: 40px; background: #050505; color: #F2F2F2; border: 1px solid #333333; padding: 0 10px; font-size: 13px"><option>Anthropic</option><option>OpenAI-compatible</option><option>Local (Ollama)</option></select>
+<label for="arKeyA" style="font-size: 11px; color: #A3A3A3">API KEY</label>
+<input id="arKeyA" type="password" placeholder="Paste API key" value="API key" style="min-height: 40px; background: #050505; color: #F2F2F2; border: 1px solid #333333; padding: 0 10px; font-size: 13px">
+<div style="display: flex; gap: 0; margin-top: 6px">
+<button style="min-height: 40px; padding: 0 16px; border: 0; background: #FF7A1A; color: #140800; font-weight: 700; font-size: 12px; cursor: pointer">RUN</button>
+<span style="flex: 1; display: flex; align-items: center; padding: 0 10px; font-size: 11px; background: #052E16; color: #4ADE80">ONLINE · 412 MS</span>
+</div>
+</section>
+<section style="border: 1px solid #262626; background: #0B0B0B; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0 0 4px; font-family: 'Chakra Petch', sans-serif; font-size: 16px; color: #5C9BFF; letter-spacing: 0.08em">TEAM B · MODEL</h2>
+<label for="arProvB" style="font-size: 11px; color: #A3A3A3">PROVIDER</label>
+<select id="arProvB" style="min-height: 40px; background: #050505; color: #F2F2F2; border: 1px solid #333333; padding: 0 10px; font-size: 13px"><option>OpenAI-compatible</option><option>Anthropic</option><option>Local (Ollama)</option></select>
+<label for="arKeyB" style="font-size: 11px; color: #A3A3A3">API KEY</label>
+<input id="arKeyB" type="password" placeholder="Paste API key" value="API key" style="min-height: 40px; background: #050505; color: #F2F2F2; border: 1px solid #333333; padding: 0 10px; font-size: 13px">
+<div style="display: flex; gap: 0; margin-top: 6px">
+<button style="min-height: 40px; padding: 0 16px; border: 0; background: #2F7DFF; color: #00122E; font-weight: 700; font-size: 12px; cursor: pointer">RUN</button>
+<span style="flex: 1; display: flex; align-items: center; padding: 0 10px; font-size: 11px; background: #2A2205; color: #FACC15">THINKING · 1.8 S</span>
+</div>
+</section>
+<section style="border: 1px solid #262626; background: #0B0B0B; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<button style="min-height: 48px; border: 0; background: #F2F2F2; color: #050505; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.1em; cursor: pointer">START MATCH</button>
+<button style="min-height: 40px; border: 1px solid #EF4444; background: transparent; color: #F87171; font-weight: 600; font-size: 12px; cursor: pointer">● STOP RECORDING</button>
+</section>
+</aside>
+
+<aside aria-label="Agent log" style="flex: 1 1 320px; min-width: 0; max-width: 400px; border: 1px solid #262626; background: #000000; display: flex; flex-direction: column">
+<div style="padding: 10px 14px; border-bottom: 1px solid #262626; display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 16px; letter-spacing: 0.08em">THOUGHT STREAM</h2>
+<span style="font-size: 11px; color: #F87171">● REC 00:43</span>
+</div>
+<ol style="list-style: none; margin: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; line-height: 1.5; flex: 1; color: #D4D4D4">
+<li style="border-left: 3px solid #FF7A1A; padding-left: 10px"><span style="color: #737373">00:41 A1 THINK</span><br>Two patrol cars at the station. Coastal road is clear.</li>
+<li style="border-left: 3px solid #FF7A1A; padding-left: 10px"><span style="color: #737373">00:41 A1 ACT</span><br><span style="color: #FFA25C">drive_to("harbour_escape")</span></li>
+<li style="border-left: 3px solid #2F7DFF; padding-left: 10px"><span style="color: #737373">00:42 B2 SEE</span><br>Witness: grey sedan heading south on the quay.</li>
+<li style="border-left: 3px solid #2F7DFF; padding-left: 10px"><span style="color: #737373">00:42 B2 THINK</span><br>They will cross bridge 12. Cut them off, call backup.</li>
+<li style="border-left: 3px solid #2F7DFF; padding-left: 10px"><span style="color: #737373">00:42 B2 ACT</span><br><span style="color: #8FB8FF">call_backup() · chase("A1")</span></li>
+<li style="border-left: 3px solid #FF7A1A; padding-left: 10px"><span style="color: #737373">00:43 A1 SAY</span><br>"Stay low, almost at the water."</li>
+<li style="border-left: 3px solid #EF4444; padding-left: 10px"><span style="color: #737373">00:43 B4 ERROR</span><br>enter_vehicle: vehicle 17 occupied. Retrying.</li>
+</ol>
+<div style="padding: 10px 14px; border-top: 1px solid #262626; display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span style="font-size: 11px; color: #A3A3A3">match_0012.jsonl</span>
+<button style="min-height: 36px; padding: 0 12px; border: 1px solid #333333; background: transparent; color: #D4D4D4; font-size: 11px; cursor: pointer">EXPORT</button>
+</div>
+</aside>
+
+</div>
+</div>
+</body>
+</html>
