@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 gigabite20
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/gigabite20/the-bro/security/advisories/new
+    about: Please report it here and not in a public issue.

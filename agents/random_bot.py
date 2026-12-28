@@ -6,7 +6,7 @@
 import os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cns_client import CNSClient                                                        # noqa: E402
+from cns_client import join                                                             # noqa: E402
 
 
 def main():
@@ -17,9 +17,8 @@ def main():
     ap.add_argument('--id', default='random')
     ap.add_argument('--token', default=None)
     args = ap.parse_args()
-    c = CNSClient(args.host, args.port, args.id, args.token)
+    c = join(args)
     try:
-        c.handshake()
         while True:
             obs = c.recv_obs(15)
             r = random.random()
@@ -32,8 +31,6 @@ def main():
                 px, pz = obs['pos'][0], obs['pos'][2]
                 c.send_action('go_to', x=px + random.uniform(-40, 40),
                               z=pz + random.uniform(-40, 40))
-    except RuntimeError as e:           # refused, or a game with another version of the protocol
-        sys.exit(str(e))
     except (ConnectionError, OSError):
         pass
     finally:

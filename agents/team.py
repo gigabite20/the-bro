@@ -9,7 +9,7 @@ Pilot     one unit: carries out its order step by step, and does the work of its
 import collections, json, math, random, re, threading
 
 import builder
-from cns_schema import ACTIONS, ADVICE, ALIASES, BLUEPRINTS, CONSTRUCTION, CRIME, MATERIALS, VANS, WINS, kind
+from cns_schema import ACTIONS, ADVICE, ALIASES, BLUEPRINTS, CONSTRUCTION, MATERIALS, VANS, WINS, kind
 
 ORDERS = tuple(a for a in ACTIONS if a != 'continue')
 UNASKED = ('stop', 'fire', 'equip', 'aim', 'board_transport', 'ride_to', 'alight')      # understood, but not offered: attack and wait do it, or it is rarely of use

@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 gigabite20
+name: Idea
+description: Something that CNS, the agent kit or the dashboard should be able to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to do?
+      description: The goal first, then your idea for it. A change of the protocol also needs a change of the game.
+    validations:
+      required: true

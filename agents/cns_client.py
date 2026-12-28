@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 gigabite20
 """The connection to the game: one JSON object per line over a local TCP port, see protocol/CNS_PROTOCOL.md."""
-import json, socket
+import json, socket, sys
 
 from cns_schema import VERSION
 
@@ -74,3 +74,15 @@ class CNSClient:
             self.sock.close()
         except OSError:
             pass
+
+
+def join(args):
+    """a client that the game has let in, for a program with the options --host, --port, --id and --token. Without one the program ends and says why."""
+    try:
+        client = CNSClient(args.host, args.port, args.id, args.token)
+        client.handshake()
+        return client
+    except RuntimeError as e:           # refused, or a game with another version of the protocol
+        sys.exit('The game refused %s: %s' % (args.id, e) if not isinstance(e, WrongVersion) else str(e))
+    except (OSError, OverflowError) as e:
+        sys.exit('No game answers at %s:%d (%s). Start it first, with --cns %d and a scenario.' % (args.host, args.port, getattr(e, 'strerror', None) or e, args.port))

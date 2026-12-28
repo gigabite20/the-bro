@@ -88,7 +88,9 @@ def main():
     if os.path.exists(log):
         with open(log, encoding='utf-8') as f:
             end = next((r for r in map(json.loads, f) if r['type'] == 'scenario_end'), None)
-    print('Match finished: %s; log: %s' % ('winner %s (%s)' % (end['winner'], end['reason']) if end else 'no result', log))
+    if not end:                             # it crashed or was closed: not a success for whoever called this program
+        sys.exit('The match has no result (exit code of the game: %s); log: %s' % (game.returncode, log))
+    print('Match finished: winner %s (%s); log: %s' % (end['winner'], end['reason'], log))
 
 
 if __name__ == '__main__':

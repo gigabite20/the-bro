@@ -1,8 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 gigabite20
+"""The calls to the providers, which the dashboard uses too, and as a program: one agent that is led by a language model.
+
+    python3 agents/llm_agent.py --port 7777 --id A1 --model gpt-4o-mini --task "Rob SHOP 4, then escape"
+
+The key comes from OPENAI_API_KEY or ANTHROPIC_API_KEY. A server of your own (--base-url) may need none."""
 import errno, http.client, itertools, json, math, os, re, selectors, socket, sys, time, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cns_client import CNSClient, WrongVersion
+from cns_client import join
 from cns_schema import ACTIONS as ACTION_SPECS, BLUEPRINTS, CONSTRUCTION, RULES, cost, pieces, usage
 
 
@@ -262,7 +267,7 @@ def call_anthropic(prompt, base_url, model, api_key, timeout=30, headers=None, s
     if json_mode and '"orders"' in prompt:
         tuning['json'] = [{'output_config': {'format': {'type': 'json_schema', 'schema': _ORDERS}}, 'messages': ask(prompt + _AS_LIST)}]
     if headers is None:
-        headers = {'x-api-key': api_key}
+        headers = {'x-api-key': api_key} if api_key else {}
     j = _post(_anthropic_url(base_url, '/messages'), data, tuning, {'anthropic-version': '2023-06-01', **headers}, timeout, seen)
     if j.get('stop_reason') in ('schema_enforcement_failed', 'refusal'):       # what is there is not an answer
         return ''
@@ -344,7 +349,7 @@ def parse_action(text):
 
 def main():
     import argparse
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--host', default='127.0.0.1')
     ap.add_argument('--port', type=int, default=7777)
     ap.add_argument('--id', default='llm')
@@ -363,24 +368,21 @@ def main():
 
     if args.provider == 'anthropic':
         api_key = os.environ.get('ANTHROPIC_API_KEY')
-        base_url = args.base_url or os.environ.get('ANTHROPIC_BASE_URL', 'https://api.anthropic.com/v1')
+        own_url = args.base_url or os.environ.get('ANTHROPIC_BASE_URL')
+        base_url = own_url or 'https://api.anthropic.com/v1'
         model = args.model or os.environ.get('LLM_MODEL', 'claude-haiku-5-5')
         caller = call_anthropic
     else:
         api_key = os.environ.get('OPENAI_API_KEY')
-        base_url = args.base_url or os.environ.get('OPENAI_BASE_URL', 'https://api.openai.com/v1')
+        own_url = args.base_url or os.environ.get('OPENAI_BASE_URL')
+        base_url = own_url or 'https://api.openai.com/v1'
         model = args.model or os.environ.get('LLM_MODEL', 'gpt-4o-mini')
         caller = call_openai_compatible
 
-    if not api_key:
-        print('Set OPENAI_API_KEY or ANTHROPIC_API_KEY')
-        return
+    if not api_key and not own_url:             # Ollama and LM Studio need none
+        sys.exit('There is no key. Set OPENAI_API_KEY or ANTHROPIC_API_KEY, or choose a server of your own with --base-url.')
 
-    c = CNSClient(args.host, args.port, args.id, args.token)
-    try:
-        c.handshake()
-    except WrongVersion as e:
-        sys.exit(str(e))
+    c = join(args)
     said, seen = '', {}
     try:
         while True:

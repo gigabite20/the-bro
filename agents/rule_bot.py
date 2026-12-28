@@ -7,7 +7,7 @@ import math, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from builder import AT_PLOT, AT_YARD                                                    # noqa: E402
-from cns_client import CNSClient, WrongVersion                                          # noqa: E402
+from cns_client import join                                                             # noqa: E402
 from cns_schema import CRIME, MATERIALS, VANS, cost, kind                               # noqa: E402
 
 OUT = ('dead', 'escaped', 'arrested')
@@ -126,14 +126,11 @@ def main():
     ap.add_argument('--target-z', type=float, default=None)
     args = ap.parse_args()
     target = [args.target_x, args.target_z] if None not in (args.target_x, args.target_z) else None
-    c = CNSClient(args.host, args.port, args.id, args.token)
+    c = join(args)
     try:
-        c.handshake()
         while True:
             action, params = decide(c.recv_obs(30), target)
             c.send_action(action, **params)
-    except (WrongVersion, RuntimeError) as e:
-        sys.exit(str(e))
     except (ConnectionError, OSError):
         pass
     finally:

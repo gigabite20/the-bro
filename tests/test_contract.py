@@ -67,7 +67,7 @@ def test_agent_kit():
     for order in set(team.ORDERS) - set(team.UNASKED):
         check(re.search(r'\b%s\b' % order, rules), 'the prompt of the teams does not name the order', order)
     check(set(team.ADVICE) <= set(ERRORS), 'advice for unknown errors')
-    check(mock_llm_server.CRIME == team.CRIME == rule_bot.CRIME, 'different lists of criminal roles')
+    check(mock_llm_server.CRIME == rule_bot.CRIME, 'different lists of criminal roles')
 
 
 def sample(kind, param):
