@@ -35,7 +35,7 @@ except ConnectionError:
 | File | What it does |
 | --- | --- |
 | `cns_schema.py` | reads the schema: roles, actions, blueprints, materials, limits, version |
-| `cns_client.py` | connection to the game: handshake, `recv_obs()`, `send_action()`. Raises `WrongVersion` when game and kit do not fit together, with what to do |
+| `cns_client.py` | connection to the game: handshake, `recv_obs()`, `send_action()`; `join(args)` for programs that shall end with a clear reason when there is no game. Raises `WrongVersion` when game and kit do not fit together, with what to do |
 | `run_match.py` | a match of rule bots without a window; `--mode step`, `--timescale N`, `--log FILE` |
 | `rule_bot.py` | plays its role by simple rules: robs, flees, chases, arrests, calls for backup, drives, builds |
 | `random_bot.py` | walks about, for tests |
@@ -53,7 +53,7 @@ export OPENAI_API_KEY=...          # or ANTHROPIC_API_KEY
 python3 agents/llm_agent.py --id A1 --model gpt-4o-mini --task "Rob SHOP 4, then escape"
 ```
 
-`--base-url` or `OPENAI_BASE_URL` / `ANTHROPIC_BASE_URL` choose another server, `LLM_MODEL` the model, `CNS_TOKEN` the token of the game. Keys are read only from environment variables and are never written to files or logs.
+`--base-url` or `OPENAI_BASE_URL` / `ANTHROPIC_BASE_URL` choose another server, `LLM_MODEL` the model, `CNS_TOKEN` the token of the game. Keys are read only from environment variables and are never written to files or logs. A server of your own, such as Ollama or LM Studio, may need no key.
 For whole teams, Gemini, rate limits and a picture use the dashboard ([`dashboard/README.md`](../dashboard/README.md)).
 
 The answer of a model is `{"plan": "...", "orders": {"A1": {"action": "..."}}}`. `llm_agent.py` asks for it in the JSON mode of the provider, or with a JSON schema where that is the only way (Anthropic); a field that a server refuses is left out from the next call on.

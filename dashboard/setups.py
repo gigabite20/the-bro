@@ -33,7 +33,7 @@ ROLES = {r: (v['name'], v['kind'], MEANS[r]) for r, v in S['roles'].items()}    
 CAR_OF = {'police': 'cop', 'taxi_driver': 'taxi', 'delivery_driver': 'truck'}
 CARS = ('sedan', 'compact', 'hatch', 'suv', 'wagon', 'pickup')
 VAN = 'minivan'             # what teams that build get instead of the usual cars
-WINS = {w: (v['name'], v['one_team']) for w, v in WIN_RULES.items()}                 # type: (name in the list, can it be for one team only)
+WINS = {w: (v['name'], v['one_team']) for w, v in WIN_RULES.items()}                 # win condition: (name in the list, can it be for one team only)
 BUILD_WINS = ('build_first', 'most_built')
 MONEY, HANDS = S['construction_fields']['money'], S['construction_fields']['workers']
 

@@ -122,6 +122,33 @@ def test_llm_agent():
     return 'A1 reached the place after %.0f s' % end['t']
 
 
+def test_start_problems():
+    """what goes wrong at the start is said in one line and with an exit code, not with a traceback and not with a 0"""
+    env = {k: v for k, v in os.environ.items() if not re.search('KEY|TOKEN|BASE_URL|LLM_', k)}
+
+    def run(why, program, *options, **more):
+        r = subprocess.run([sys.executable, os.path.join(ROOT, *program.split('/')), *options], env=dict(env, **more), capture_output=True, text=True, timeout=30)
+        assert r.returncode and why in r.stderr and 'Traceback' not in r.stderr, (program, options, r.returncode, r.stderr[-400:])
+    free, key = str(T.free_port()), {'OPENAI_API_KEY': T.KEYS['B']}
+    for bot in ('agents/random_bot.py', 'agents/rule_bot.py', 'agents/llm_agent.py'):
+        run('No game answers at 127.0.0.1:' + free, bot, '--port', free, '--id', 'A1', **key)
+    run('There is no key', 'agents/llm_agent.py', '--port', free, '--id', 'A1')
+    run('No game answers', 'agents/llm_agent.py', '--port', free, '--id', 'A1', '--base-url', T.mock('play'))        # no key: right for a server of your own
+    run('--port must be', 'dashboard/server.py', '--port', '70000', '--binary', FAKE)
+    with game(preset('robbery')) as (port, _, _):
+        for bot in ('agents/random_bot.py', 'agents/rule_bot.py', 'agents/llm_agent.py'):
+            run('The game refused nobody: unknown agent', bot, '--port', str(port), '--id', 'nobody', **key)
+    broken = os.path.join(tempfile.mkdtemp(dir=T.TMP), 'game')
+    with open(broken, 'w') as f:                # lets the agents connect, then dies
+        f.write('#!%s\nimport socket, sys, time\ns = socket.create_server(("127.0.0.1", int(sys.argv[sys.argv.index("--cns") + 1])))\ntime.sleep(1)\nsys.exit(3)\n' % sys.executable)
+    os.chmod(broken, 0o755)
+    run('no result (exit code of the game: 3)', 'agents/run_match.py', preset('robbery'), '--binary', broken, '--port', str(T.free_port()), '--log', broken + '.jsonl')
+    with T.Dash('bad-length', '--binary', FAKE, '--map', T.TMP + '/fake-world-3.json') as d, socket.create_connection(('127.0.0.1', int(d.base.rsplit(':', 1)[1])), 5) as s:
+        s.sendall(b'POST /api/recording HTTP/1.1\r\nHost: 127.0.0.1\r\nX-CNS-Token: %s\r\nContent-Length: -1\r\n\r\n' % d.token.encode())
+        assert b' 400 ' in s.makefile('rb').readline(), 'a negative length is not refused'
+    return '12 problems, each with its reason'
+
+
 def test_dashboard_match():
     """a robbery in the dashboard from START to the winner; what is recorded, and that no key is in it"""
     with T.Dash('fake-match', '--binary', FAKE, '--map', T.TMP + '/fake-world.json', '--view', 'off', '--timescale', '4') as d:
@@ -169,7 +196,7 @@ def main():
     try:
         T.wait('the mock models', lambda: listens(T.MOCK), 10)
         with concurrent.futures.ThreadPoolExecutor(3) as pool:
-            for done in pool.map(run, [t for t in (test_client, test_rule_bots, test_llm_agent, test_dashboard_match, test_dashboard_step) if re.search(args.only, t.__name__)]):
+            for done in pool.map(run, [t for t in (test_client, test_rule_bots, test_llm_agent, test_start_problems, test_dashboard_match, test_dashboard_step) if re.search(args.only, t.__name__)]):
                 failed += T.report(*done)
     finally:
         models.terminate()

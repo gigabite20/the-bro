@@ -2055,6 +2055,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         app = self.app
         try:
             size = int(self.headers.get('Content-Length', 0))
+            if size < 0:                # read(-1) would wait until the other side closes
+                self.close_connection = True
+                raise ValueError(size)
             if size > 262144:
                 self.close_connection = True
                 raise Refused('Request too large.')
@@ -2150,6 +2153,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if not 2 <= args.max_players <= setups.MOST:
         ap.error('--max-players must be from 2 to %d' % setups.MOST)
+    if not 0 <= args.port <= 65535:
+        ap.error('--port must be from 0 to 65535')
     if not 0.25 <= args.timescale <= 8:
         ap.error('--timescale must be from 0.25 to 8')
     setups.MAX_PLAYERS, setups.SAVED = args.max_players, args.scenarios
