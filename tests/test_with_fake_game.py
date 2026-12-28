@@ -4,7 +4,7 @@
 """The agent kit and the dashboard in whole matches, with tests/fake_game.py in the place of the game and the mock models.
 
     python3 tests/test_with_fake_game.py [--only expression]"""
-import argparse, concurrent.futures, contextlib, json, os, re, socket, subprocess, sys, tempfile, time
+import argparse, concurrent.futures, contextlib, json, os, re, signal, socket, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -149,6 +149,36 @@ def test_start_problems():
     return '12 problems, each with its reason'
 
 
+def test_stop():
+    """Ctrl-C and SIGTERM at any moment, also while connections arrive: the server ends at once, with 0 and without a word"""
+    folder = tempfile.mkdtemp(dir=T.TMP)
+
+    def once(i):
+        p = subprocess.Popen([sys.executable, '-u', '-X', 'dev', T.SERVER, '--port', '0', '--binary', FAKE, '--map', folder + '/world.json', '--recordings', '%s/%d' % (folder, i)],
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        port, token = re.search(r'127.0.0.1:(\d+)/\?token=(\S+)', next(line for line in iter(p.stdout.readline, '') if 'token=' in line)).groups()
+        ask, open_ = 'GET /api/events HTTP/1.1\r\nHost: 127.0.0.1\r\nX-CNS-Token: %s\r\n\r\n' % token, []
+        try:
+            for k in range(12):
+                if k == i % 12:
+                    p.send_signal(signal.SIGINT if i % 2 else signal.SIGTERM)
+                open_.append(socket.create_connection(('127.0.0.1', int(port)), 2))
+                open_[-1].sendall(ask.encode())
+        except OSError:                         # it has closed the door
+            pass
+        try:
+            said = p.communicate(timeout=10)[1]
+        finally:
+            p.kill()
+            for s in open_:
+                s.close()
+        assert p.returncode == 0 and not said, (i, p.returncode, said[-600:])
+    once(0)                                     # writes the map
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        list(pool.map(once, range(1, 48)))
+    return '48 stops'
+
+
 def test_dashboard_match():
     """a robbery in the dashboard from START to the winner; what is recorded, and that no key is in it"""
     with T.Dash('fake-match', '--binary', FAKE, '--map', T.TMP + '/fake-world.json', '--view', 'off', '--timescale', '4') as d:
@@ -196,7 +226,7 @@ def main():
     try:
         T.wait('the mock models', lambda: listens(T.MOCK), 10)
         with concurrent.futures.ThreadPoolExecutor(3) as pool:
-            for done in pool.map(run, [t for t in (test_client, test_rule_bots, test_llm_agent, test_start_problems, test_dashboard_match, test_dashboard_step) if re.search(args.only, t.__name__)]):
+            for done in pool.map(run, [t for t in (test_client, test_rule_bots, test_llm_agent, test_start_problems, test_stop, test_dashboard_match, test_dashboard_step) if re.search(args.only, t.__name__)]):
                 failed += T.report(*done)
     finally:
         models.terminate()
