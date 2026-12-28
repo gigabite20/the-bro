@@ -11,7 +11,7 @@ a match recorded by the dashboard, --recording FILE, at their times).
 play and recorded can be braked: play-limited has 8000 tokens a minute for each key and model, counts and refuses like
 Groq does; play-busy refuses two of three calls with 429 and "Retry-After: 5"; play-slow answers after 8 s. play-sloppy makes
 the mistakes of small models: names the team or a role instead of an id, gives one unit two orders, orders a car that is not there. Speaks the OpenAI, Anthropic and Gemini APIs; GET .../models lists MODELS."""
-import http.server, json, math, os, re, sys, threading, time, urllib.parse
+import http.server, json, math, os, re, sys, textwrap, threading, time, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cns_schema import CRIME                                                            # noqa: E402
@@ -177,7 +177,7 @@ def play_team(prompt):
             orders[unit] = {'action': 'go_to', 'x': round(x + 40 * math.cos(now), 1), 'z': round(z + 40 * math.sin(now), 1)}
     first = next(iter(orders.items()), None)
     plan = '%s: %s.' % (first[0], first[1]['action'].replace('_', ' ')) if first else 'All units go on.'
-    return json.dumps({'plan': 'Phase "%s". %s' % (phase.rstrip('.')[:80], plan), 'orders': orders})
+    return json.dumps({'plan': 'Phase "%s". %s' % (textwrap.shorten(phase.rstrip('.'), 80, placeholder=' …'), plan), 'orders': orders})
 
 
 class Sloppy:
@@ -297,8 +297,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_header(k, v)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):         # whoever asked has not waited for the answer
+            self.close_connection = True
 
     def do_GET(self):
         m, path = mode_from(self.path, self.headers), urllib.parse.urlparse(self.path).path
@@ -398,7 +401,10 @@ def main():
     http.server.ThreadingHTTPServer.allow_reuse_address = True
     srv = http.server.ThreadingHTTPServer((args.host, args.port), Handler)
     print('mock llm on', args.host, args.port, flush=True)
-    srv.serve_forever()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:           # Ctrl-C is the way to stop it
+        pass
 
 
 if __name__ == '__main__':

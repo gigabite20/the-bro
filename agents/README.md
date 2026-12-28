@@ -12,21 +12,26 @@ python3 agents/run_match.py scenarios/robbery.json --timescale 4 --binary /path/
 
 Without the game, `--binary tests/fake_game.py` plays the same match in a very small stand-in world, which is enough to try a bot of your own.
 
-An agent of your own needs few lines. This one walks to the nearest shop and robs it:
+An agent of your own needs few lines. This one walks to the nearest shop and robs it. Save it in the main folder of the repository; the [README](../README.md#write-your-own-bot) there says how to start a world for it:
 
 ```python
-from cns_client import CNSClient
+import sys
+sys.path.insert(0, 'agents')
+from cns_client import join
 
-game = CNSClient(port=7777, agent_id='A1')      # the id of an agent in the scenario
-game.handshake()
+game = join(port=7777, id='A1')         # the id of an agent in the scenario
+cash = 0
 try:
     while True:
         obs = game.recv_obs()
+        if obs['cash'] > cash:
+            cash = obs['cash']
+            print('I have $%d.' % cash)
         if obs['robbing'] or 0 <= obs['shop_dist'] < 8:         # the nearest shop that has money
             game.send_action('rob')
         else:
             game.send_action('go_to', x=obs['shop'][0], z=obs['shop'][1], speed=6)
-except ConnectionError:
+except (ConnectionError, KeyboardInterrupt):                    # the game has ended, or Ctrl-C
     print('The match is over.')
 ```
 
@@ -35,7 +40,7 @@ except ConnectionError:
 | File | What it does |
 | --- | --- |
 | `cns_schema.py` | reads the schema: roles, actions, blueprints, materials, limits, version |
-| `cns_client.py` | connection to the game: handshake, `recv_obs()`, `send_action()`; `join(args)` for programs that shall end with a clear reason when there is no game. Raises `WrongVersion` when game and kit do not fit together, with what to do |
+| `cns_client.py` | connection to the game: handshake, `recv_obs()`, `send_action()`; `join()` connects and greets, or ends the program with a clear reason when there is no game; `run(main)` ends it quietly after Ctrl-C. Raises `WrongVersion` when game and kit do not fit together, with what to do |
 | `run_match.py` | a match of rule bots without a window; `--mode step`, `--timescale N`, `--log FILE` |
 | `rule_bot.py` | plays its role by simple rules: robs, flees, chases, arrests, calls for backup, drives, builds |
 | `random_bot.py` | walks about, for tests |
@@ -44,7 +49,7 @@ except ConnectionError:
 | `builder.py` | the building part of `team.py`: what a team knows about its plots, and the trips between yard and plot |
 | `mock_llm_server.py` | a stand-in for the providers, for tests and for trying things out without a key |
 
-`examples/play_house.py` is a longer one: a single agent buys material, drives a van, and builds a house from the foundation to the roof.
+`examples/play_house.py` is a longer one: a single agent buys material, drives a van, and builds a house from the foundation to the roof. It needs the game, because the stand-in world has no construction.
 
 ## One agent with a language model
 

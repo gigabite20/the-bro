@@ -24,7 +24,7 @@ def game(scenario, *options):
         path = folder + '/scenario.json'
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(scenario, f)
-    p = subprocess.Popen([sys.executable, FAKE, '--cns', str(port), '--cns-scenario', path, '--cns-log', folder + '/log.jsonl', *options])
+    p = subprocess.Popen([sys.executable, FAKE, '--cns', str(port), '--cns-scenario', path, '--cns-log', folder + '/log.jsonl', *options], stdout=subprocess.DEVNULL)
     try:
         T.wait('the port of the game', lambda: listens(port), 10)
         yield port, folder + '/log.jsonl', p
@@ -95,7 +95,7 @@ def test_rule_bots():
                 json.dump(raw, f)
         r = subprocess.run([sys.executable, os.path.join(ROOT, 'agents', 'run_match.py'), path, '--binary', FAKE, '--port', str(T.free_port()), '--timescale', '10', '--log', log, '--map', T.TMP + '/bots-world.json'],
                            capture_output=True, text=True, timeout=100)
-        said = re.search(r'Match finished: winner (\w*) \((\w+)\)', r.stdout)
+        said = re.search(r'Match finished: (winner \w+|no winner) \((\w+)\)', r.stdout)
         assert r.returncode == 0 and said and said.group(2) in S['end_reasons'], (r.stdout, r.stderr)
         out.append('%s: %s' % (name, said.group(2)))
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'agents', 'run_match.py'), preset('robbery'), '--binary', '/nonexistent/game'], capture_output=True, text=True, timeout=20)
@@ -146,7 +146,65 @@ def test_start_problems():
     with T.Dash('bad-length', '--binary', FAKE, '--map', T.TMP + '/fake-world-3.json') as d, socket.create_connection(('127.0.0.1', int(d.base.rsplit(':', 1)[1])), 5) as s:
         s.sendall(b'POST /api/recording HTTP/1.1\r\nHost: 127.0.0.1\r\nX-CNS-Token: %s\r\nContent-Length: -1\r\n\r\n' % d.token.encode())
         assert b' 400 ' in s.makefile('rb').readline(), 'a negative length is not refused'
-    return '12 problems, each with its reason'
+    run('cannot be used as a scenario: No such file', 'agents/run_match.py', T.TMP + '/nope.json', '--binary', FAKE)
+    run('cannot be used as a scenario', 'agents/run_match.py', FAKE, '--binary', FAKE)
+    run('needs a scenario', 'tests/fake_game.py', '--cns', free)
+    folder = tempfile.mkdtemp(dir=T.TMP)
+    run('There is no construction in this world', 'agents/examples/play_house.py', '--practice', '--binary', FAKE, TMPDIR=folder)
+    assert not [f for f in os.listdir(folder) if 'save' in f], 'the temporary save folder stays'
+    return '16 problems, each with its reason'
+
+
+def test_ctrl_c():
+    """Ctrl-C in the terminal reaches a program and all that it has started: nobody prints a traceback, nothing goes on"""
+    port, out = [str(T.free_port()) for _ in range(3)], []
+    with game(preset('robbery')) as (world, _, _):
+        for code, sign, options in (
+                (0, 'mock llm on', ['agents/mock_llm_server.py', '--port', port[0]]),
+                (0, 'Stand-in world', ['tests/fake_game.py', '--cns', port[1], '--cns-scenario', preset('robbery')]),
+                (130, '', ['agents/rule_bot.py', '--port', str(world), '--id', 'A1']),
+                (130, '', ['agents/run_match.py', preset('robbery'), '--binary', FAKE, '--port', port[2], '--log', T.TMP + '/ctrl-c.jsonl'])):
+            p = subprocess.Popen([sys.executable, '-u', os.path.join(ROOT, options[0]), *options[1:]], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+            try:
+                assert not sign or sign in p.stdout.readline(), options[0]
+                time.sleep(0.3 if sign else 2)
+                os.killpg(p.pid, signal.SIGINT)
+                said = p.communicate(timeout=15)            # also waits for everybody who holds its output
+            finally:
+                p.kill()
+            assert p.returncode == code and not said[1], (options[0], p.returncode, said[1][-600:])
+            out.append(os.path.basename(options[0]))
+        assert not any(map(listens, map(int, port))), 'something still runs'
+    return ', '.join(out)
+
+
+def test_readme_bot():
+    """the bot in both documents is the same, robs a shop, and ends in an orderly way"""
+    texts = []
+    for name in ('README.md', 'agents/README.md'):
+        with open(os.path.join(ROOT, name), encoding='utf-8') as f:
+            texts.append(re.search(r'```python\n(.*?)```', f.read(), re.S).group(1))
+    assert texts[0] == texts[1] and texts[0].count('7777') == 1
+    bot = os.path.join(tempfile.mkdtemp(dir=T.TMP), 'my_bot.py')
+
+    def start(port):
+        with open(bot, 'w', encoding='utf-8') as f:
+            f.write(texts[0].replace('7777', str(port)))
+        return subprocess.Popen([sys.executable, '-u', bot], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    p = start(T.free_port())
+    said = p.communicate(timeout=10)[1]
+    assert p.returncode == 1 and said.startswith('No game answers') and said.count('\n') == 1, said
+    for how in ('Ctrl-C', 'the game ends'):
+        with game(preset('robbery'), '--timescale', '8') as (port, _, world):
+            p = start(port)
+            try:
+                first = p.stdout.readline()
+                (p.send_signal(signal.SIGINT) if how == 'Ctrl-C' else world.terminate())
+                said = p.communicate(timeout=15)
+            finally:
+                p.kill()
+        assert first.startswith('I have $') and said[0].endswith('The match is over.\n') and not said[1] and p.returncode == 0, (how, first, said, p.returncode)
+    return first.strip()
 
 
 def test_stop():
@@ -185,6 +243,10 @@ def test_dashboard_match():
         for side in 'AB':
             d.connect(side, T.mock('play'))
             assert d.settled(side)['phase'] == 'online'
+        plans = d.ok('/api/scenarios')
+        for name, warned in (('robbery', False), ('build_race', True)):
+            notes = ' '.join(d.ok('/api/setup/check', {'setup': plans[name]['setup']})['notes'])
+            assert ('Building needs the game' in notes) == warned, (name, notes)
         d.ok('/api/match/start', {'scenario': 'robbery'})
         T.wait('match', lambda: d.state()['match']['phase'] == 'running', 20)
         d.ok('/api/camera', {'view': 'A1'})
@@ -215,6 +277,7 @@ def main():
     ap.add_argument('--only', default='')
     args = ap.parse_args()
     T.MOCK, failed = T.free_port(), 0
+    signal.signal(signal.SIGINT, signal.default_int_handler)        # started with & a program ignores Ctrl-C, and so would all that it starts
     models = subprocess.Popen([sys.executable, os.path.join(ROOT, 'agents', 'mock_llm_server.py'), '--port', str(T.MOCK)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def run(test):
@@ -226,7 +289,7 @@ def main():
     try:
         T.wait('the mock models', lambda: listens(T.MOCK), 10)
         with concurrent.futures.ThreadPoolExecutor(3) as pool:
-            for done in pool.map(run, [t for t in (test_client, test_rule_bots, test_llm_agent, test_start_problems, test_stop, test_dashboard_match, test_dashboard_step) if re.search(args.only, t.__name__)]):
+            for done in pool.map(run, [t for t in (test_client, test_rule_bots, test_llm_agent, test_start_problems, test_stop, test_ctrl_c, test_readme_bot, test_dashboard_match, test_dashboard_step) if re.search(args.only, t.__name__)]):
                 failed += T.report(*done)
     finally:
         models.terminate()

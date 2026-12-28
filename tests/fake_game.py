@@ -326,6 +326,8 @@ def main():
         with open(args.cns_places, 'w', encoding='utf-8') as f:
             json.dump(WORLD, f)
         return
+    if not os.path.isfile(args.cns_scenario):
+        sys.exit('The stand-in world needs a scenario, for example: --cns-scenario scenarios/robbery.json')
     game = Game(args)
     server = socket.create_server(('127.0.0.1', args.cns))
 
@@ -334,8 +336,9 @@ def main():
             threading.Thread(target=game.client, args=(server.accept()[0],), daemon=True).start()
     threading.Thread(target=accept, daemon=True).start()
     try:
+        print('Stand-in world on 127.0.0.1:%d. Stop it with Ctrl-C.' % args.cns, flush=True)
         game.play()
-    except OSError:
+    except (OSError, KeyboardInterrupt):        # Ctrl-C ends the match like a closed window
         pass
 
 

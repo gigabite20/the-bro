@@ -5,10 +5,10 @@
     python3 agents/examples/play_house.py [--practice] [--speed 4] [--binary FILE] [--out FOLDER]
 
 It needs the game. --practice: no window and no pictures. Steps, logs and pictures go to --out, else to a new temporary folder; the save folder is temporary too."""
-import argparse, json, math, os, re, socket, subprocess, sys, tempfile, threading, time
+import argparse, atexit, json, math, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.dirname(HERE))
-from cns_client import CNSClient                                                    # noqa: E402
+from cns_client import CNSClient, run                                               # noqa: E402
 import cns_schema                                                                # noqa: E402
 from cns_schema import BLUEPRINTS, MATERIALS, RULES, VANS, VERSION                   # noqa: E402
 
@@ -17,6 +17,7 @@ ap.add_argument('--binary', default=os.environ.get('THE_BRO_GAME') or os.path.jo
 if not os.path.isfile(args.binary):
     sys.exit('The game is not at %s. Say where it is with --binary, or with THE_BRO_GAME in the environment.' % args.binary)
 SAVE = tempfile.mkdtemp(prefix='cns-house-save-'); OUT = os.path.abspath(args.out) if args.out else tempfile.mkdtemp(prefix='cns-house-'); os.makedirs(OUT, exist_ok=True)
+atexit.register(shutil.rmtree, SAVE, True)
 NAMES = list(MATERIALS); began = time.time(); notes, shots = [], []
 report = open(OUT + '/steps.txt', 'w')
 
@@ -219,6 +220,8 @@ def main():
     try:
         me = Player(g); o = me.o
         say('I am %s (%s) at %.0f, %.0f | team money $%s, own cash $%s' % (o['id'], o['role'], o['pos'][0], o['pos'][-1], me.site.get('money'), o['cash']))
+        if 'yard_pos' not in me.site:
+            sys.exit('There is no construction in this world. This example needs the game; the stand-in world is not enough.')
         say('nearest yard at %s, %.0f m, open: %s | allowed: %s' % (me.site['yard_pos'], me.site['yard_dist'], me.site['yard_open'], me.site['blueprints']))
         free = sorted((flat(p['pos'], me.site['yard_pos']), p['id'], p['pos']) for p in me.site['plots'] if not p['blueprint'] and p['team'] in (-1, o['team']))
         say('free plots by distance from the yard: %s' % ', '.join('%d (%.0f m)' % (i, d) for d, i, _ in free))
@@ -294,4 +297,4 @@ def main():
     return 0 if done else 1
 
 
-sys.exit(main())
+run(main)

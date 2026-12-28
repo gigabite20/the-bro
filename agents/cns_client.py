@@ -76,13 +76,24 @@ class CNSClient:
             pass
 
 
-def join(args):
-    """a client that the game has let in, for a program with the options --host, --port, --id and --token. Without one the program ends and says why."""
+def join(args=None, host='127.0.0.1', port=7777, id='A1', token=None):
+    """a client that the game has let in: join(port=7777, id='A1'), or join(args) with the options --host, --port, --id and --token of a program.
+    Without a game the program ends and says why."""
+    if args:
+        host, port, id, token = args.host, args.port, args.id, args.token
     try:
-        client = CNSClient(args.host, args.port, args.id, args.token)
+        client = CNSClient(host, port, id, token)
         client.handshake()
         return client
     except RuntimeError as e:           # refused, or a game with another version of the protocol
-        sys.exit('The game refused %s: %s' % (args.id, e) if not isinstance(e, WrongVersion) else str(e))
+        sys.exit('The game refused %s: %s' % (id, e) if not isinstance(e, WrongVersion) else str(e))
     except (OSError, OverflowError) as e:
-        sys.exit('No game answers at %s:%d (%s). Start it first, with --cns %d and a scenario.' % (args.host, args.port, getattr(e, 'strerror', None) or e, args.port))
+        sys.exit('No game answers at %s:%d (%s). Start it first, with --cns %d and a scenario.' % (host, port, getattr(e, 'strerror', None) or e, port))
+
+
+def run(main):
+    """the main function of a program; Ctrl-C ends it without a traceback"""
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)                   # as a shell says it

@@ -38,7 +38,7 @@ CNS dashboard: http://127.0.0.1:8420/?token=...
 Ctrl-C stops the server and closes the game. If the server is killed, the game notices and closes itself. After a new start the address is a new one.
 
 **Without a key**, to try everything out, choose the provider "Mock (simple rules, no model)" in both cards and press RUN. It is part of the server and calls nobody. To see how a match goes with a provider that refuses
-or is slow, start `python3 agents/mock_llm_server.py --port 8099` and use the provider "Custom" with the base URL `http://127.0.0.1:8099/play/v1`, or `play-busy`, `play-limited`, `play-slow` or `play-sloppy` in the place of `play`.
+or is slow, start `python3 agents/mock_llm_server.py --port 8099` and use the provider "Custom" with the base URL `http://127.0.0.1:8099/play/v1` and the model `mock-small`, or `play-busy`, `play-limited`, `play-slow` or `play-sloppy` in the place of `play`.
 
 ## Connect the models
 
