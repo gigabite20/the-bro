@@ -7,7 +7,7 @@
 The key comes from OPENAI_API_KEY or ANTHROPIC_API_KEY. A server of your own (--base-url) may need none."""
 import errno, http.client, itertools, json, math, os, re, selectors, socket, sys, time, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cns_client import join
+from cns_client import join, run
 from cns_schema import ACTIONS as ACTION_SPECS, BLUEPRINTS, CONSTRUCTION, RULES, cost, pieces, usage
 
 
@@ -407,4 +407,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run(main)

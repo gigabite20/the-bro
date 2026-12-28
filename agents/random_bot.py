@@ -6,7 +6,7 @@
 import os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cns_client import join                                                             # noqa: E402
+from cns_client import join, run                                                        # noqa: E402
 
 
 def main():
@@ -38,4 +38,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run(main)

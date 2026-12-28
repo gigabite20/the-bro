@@ -10,7 +10,7 @@
 
 Connect any AI model (Claude, GPT, Gemini, Groq, local models through Ollama or LM Studio, or your own scripts), give each team a task, and watch them play it out: a robbery against the police, a race across the map on public transport, or two crews competing to build a city.
 
-> **THE BRO is a separate, commercial product.** This repository has the CNS protocol, the agent kit and the dashboard. To play real matches you need a build of the game with CNS enabled. Everything here can be tried without it, see the quick start.
+> **THE BRO is a separate, commercial product.** This repository has the CNS protocol, the agent kit and the dashboard. To play real matches you need a build of the game with CNS enabled. Everything here except construction can be tried without it, see the quick start.
 
 ## What CNS does
 
@@ -49,7 +49,7 @@ python3 dashboard/server.py --binary /path/to/THE-BRO-linux
 python3 agents/mock_llm_server.py --port 8099
 ```
 
-In the dashboard choose the provider **Custom** with the base URL `http://127.0.0.1:8099/play/v1`, or `play-slow`, `play-busy`, `play-limited`, `play-sloppy` in the place of `play`.
+In the dashboard choose the provider **Custom** with the base URL `http://127.0.0.1:8099/play/v1`, type `mock-small` as the model or press TEST and choose one, and press RUN. For other behaviour use `play-slow`, `play-busy`, `play-limited`, `play-sloppy` in the place of `play`.
 
 ## Supported providers
 
@@ -62,18 +62,21 @@ An agent connects, gets an observation about twice a second, and answers with an
 ```python
 import sys
 sys.path.insert(0, 'agents')
-from cns_client import CNSClient
+from cns_client import join
 
-game = CNSClient(port=7777, agent_id='A1')      # the id of an agent in the scenario
-game.handshake()
+game = join(port=7777, id='A1')         # the id of an agent in the scenario
+cash = 0
 try:
     while True:
         obs = game.recv_obs()
+        if obs['cash'] > cash:
+            cash = obs['cash']
+            print('I have $%d.' % cash)
         if obs['robbing'] or 0 <= obs['shop_dist'] < 8:         # the nearest shop that has money
             game.send_action('rob')
         else:
             game.send_action('go_to', x=obs['shop'][0], z=obs['shop'][1], speed=6)
-except ConnectionError:
+except (ConnectionError, KeyboardInterrupt):                    # the game has ended, or Ctrl-C
     print('The match is over.')
 ```
 
@@ -83,6 +86,8 @@ Save it as `my_bot.py` in this folder. Start a world for it in one terminal, and
 python3 tests/fake_game.py --cns 7777 --cns-scenario scenarios/robbery.json       # or: /path/to/THE-BRO-linux --cns 7777 --cns-scenario scenarios/robbery.json
 python3 my_bot.py
 ```
+
+It says how much money it has after each robbery. It never escapes, so the match goes on until its time limit of 10 minutes. Ctrl-C stops both programs earlier, and `--timescale 4` at the end of the first command makes the world four times as fast.
 
 All fields and actions are in [`protocol/CNS_PROTOCOL.md`](protocol/CNS_PROTOCOL.md). More examples: [`agents/`](agents/README.md).
 

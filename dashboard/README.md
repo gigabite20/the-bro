@@ -38,7 +38,7 @@ CNS dashboard: http://127.0.0.1:8420/?token=...
 Ctrl-C stops the server and closes the game. If the server is killed, the game notices and closes itself. After a new start the address is a new one.
 
 **Without a key**, to try everything out, choose the provider "Mock (simple rules, no model)" in both cards and press RUN. It is part of the server and calls nobody. To see how a match goes with a provider that refuses
-or is slow, start `python3 agents/mock_llm_server.py --port 8099` and use the provider "Custom" with the base URL `http://127.0.0.1:8099/play/v1`, or `play-busy`, `play-limited`, `play-slow` or `play-sloppy` in the place of `play`.
+or is slow, start `python3 agents/mock_llm_server.py --port 8099` and use the provider "Custom" with the base URL `http://127.0.0.1:8099/play/v1` and the model `mock-small`, or `play-busy`, `play-limited`, `play-slow` or `play-sloppy` in the place of `play`.
 
 ## Connect the models
 
@@ -289,7 +289,7 @@ The protocol has a version. If game and dashboard do not fit together, START MAT
 python3 tests/run_all.py                    # everything that this computer can run
 python3 tests/test_dashboard.py --no-game   # 15 seconds: cards, keys, limits, setups
 python3 tests/test_dashboard.py             # with the game, about 3 minutes: also the page and matches; opens the game window for a moment
-python3 tests/test_matrix.py                # with the game, 5 to 10 minutes: every scenario, role, win condition and mode, and each recording replayed
+python3 tests/test_matrix.py                # with the game, 10 to 15 minutes: every scenario, role, win condition and mode, and each recording replayed
 python3 tests/test_matrix.py --soak 60      # with the game, one hour of matches back to back
 python3 tests/test_with_fake_game.py        # whole matches in the stand-in world
 python3 tests/test_contract.py              # agent kit, dashboard, scenarios and documents against the schema, and the game when it is there

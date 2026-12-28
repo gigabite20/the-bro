@@ -8,7 +8,10 @@
 One model plays each team and gives orders to all units of that team (A1, A2, B1, ...) in one call; a unit can also
 have a model of its own. Between two calls the units carry out their orders by themselves (agents/team.py). API keys are kept in this process only: they never reach a file, a log, a child process or the page.
 """
-import argparse, collections, email.utils, hashlib, hmac, http.server, ipaddress, json, math, os, re, secrets, shutil, signal
+import signal
+if __name__ == '__main__':              # Ctrl-C while the rest is loaded ends it without a traceback; main() has its own way
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+import argparse, collections, email.utils, hashlib, hmac, http.server, ipaddress, json, math, os, re, secrets, shutil
 import socket, subprocess, sys, tempfile, threading, time, urllib.error, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -357,6 +360,7 @@ class Login:
 class Limit:
     """What a provider allows for one key and model. Shared by everybody who uses them, so that two teams with the same
     key do not take the tokens away from each other, and nobody asks before the provider wants to hear from them again."""
+    clock = staticmethod(time.monotonic)        # the tests have their own
 
     def __init__(self):
         self.lock = threading.Lock()
@@ -372,7 +376,7 @@ class Limit:
 
     def pause(self, cost=0):
         """seconds until a call of this size is allowed"""
-        now = time.monotonic()
+        now = self.clock()
         wait = self.quiet - now
         if self.tokens and cost:
             short = min(cost, self.tokens * 0.95) - min(self.tokens, self.left + (now - self.at) * self.tokens / 60)
@@ -382,7 +386,7 @@ class Limit:
     def turn(self, who, cost):
         """0: go ahead, or the seconds to wait. Who has waited longest goes first"""
         with self.lock:
-            now = time.monotonic()
+            now = self.clock()
             self.queue[who] = now
             wait = self.pause(cost)
             if wait > 0:
@@ -416,16 +420,16 @@ class Limit:
         with self.lock:
             asked, all_ = number('x-ratelimit-remaining-requests'), number('x-ratelimit-limit-requests')
             if asked is not None:
-                self.requests, self.asked_at = int(asked), time.monotonic()
+                self.requests, self.asked_at = int(asked), self.clock()
                 back = span(headers.get('x-ratelimit-reset-requests') or '')       # until all of them are there again
                 if all_ and back and all_ > asked:
                     self.refill = (all_ - asked) / back
             if most and most > 0 and left is not None:
-                self.tokens, self.left, self.at = most, left - sum(self.flying.values()), time.monotonic()
+                self.tokens, self.left, self.at = most, left - sum(self.flying.values()), self.clock()
 
     def requests_for(self, seconds):
         """how many requests this key has in the next seconds, None: not known"""
-        return None if self.requests is None else int(self.requests + self.refill * (time.monotonic() - self.asked_at + seconds))
+        return None if self.requests is None else int(self.requests + self.refill * (self.clock() - self.asked_at + seconds))
 
     def good(self):
         with self.lock:
@@ -438,7 +442,7 @@ class Limit:
         if getattr(e, 'headers', None):
             self.learn(e.headers)
         with self.lock:
-            now = time.monotonic()
+            now = self.clock()
             said = retry_after(e, text)
             m = re.search(r'tokens per minute[^:]*:\s*Limit\s+(\d+)', text)
             if m and not self.tokens:
@@ -1693,6 +1697,8 @@ class App:
     def limit_notes(self, setup):
         """a warning for each model or key that allows too few decisions for the characters of this setup"""
         notes = []
+        if 'construction' in setup and setups.WORLD.get('demo'):
+            notes.append('Building needs the game: the stand-in world has no construction, so nobody can finish a building there.')
         for rate, users in self.lanes(setup).items():
             for who, _, model, _ in users:
                 if model.latency > SLOW_S * 1000 and not setup.get('step'):
@@ -2121,7 +2127,7 @@ def checks(args):
     else:
         rows.append((True, 'game', game))
     if os.path.isfile(game):
-        rows.append((not args.no_map, 'map', args.no_map + ': an invented one is shown' if args.no_map else 'of the game'))
+        rows.append((not args.no_map, 'map', args.no_map + ': an invented one is shown' if args.no_map else 'of the stand-in world' if setups.WORLD.get('demo') else 'of the game'))
     for tool, need in ((args.ffmpeg, 'videos of matches'), (args.xdotool, 'giving the keyboard back when the game window opens, and --view window')):
         found = shutil.which(tool)
         rows.append((bool(found), os.path.basename(tool), found or 'needed for %s. Install it with: sudo apt install %s' % (
@@ -2188,6 +2194,7 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
+    signal.signal(signal.SIGINT, signal.default_int_handler)
     try:
         main()
     except KeyboardInterrupt:           # before the server is there, while the game writes its map

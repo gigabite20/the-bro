@@ -2001,19 +2001,27 @@ def test_limiter():
     for text, seconds in (('Please try again in 8.49s. Need more?', 8.49), ('try again in 1m26.4s', 86.4), ('retryDelay": "33s"', 33), ('no number', 0)):
         assert abs(dash.retry_after(said(), text) - seconds) < 0.01, text
     assert dash.retry_after(said(**{'Retry-After': '12'})) == 12
-    one = dash.Limit()
+    now = [1000.0]                              # a clock that stands still: a busy computer must not change the result
+    Limit = type('Limit', (dash.Limit,), {'clock': staticmethod(lambda: now[0])})
+    one = Limit()
     assert one.turn('A', 700) == 0
     one.refused(said(**{'Retry-After': '9'}), 'Rate limit')
-    assert 9 <= one.turn('B', 700) <= 9.3
+    assert one.turn('B', 700) == 9.25, 'as long as the provider says, and a little more'
+    now[0] += 9
+    assert one.turn('B', 700) == 0.25
+    now[0] += 1
     one.refused(said(**{'Retry-After': '0'}), 'Rate limit reached on requests per minute (RPM): Limit 10, Used 10, Requested 1. Please try again in 0.01s.')
     one.quiet = 0
-    assert one.turn('B', 0) == 0 and 5.5 < one.turn('A', 0) <= 6, 'ten requests a minute are one every six seconds'       # B has waited longer
-    two = dash.Limit()
+    assert one.turn('B', 0) == 0 and one.turn('A', 0) == 6, 'ten requests a minute are one every six seconds'       # B has waited longer
+    two = Limit()
     two.learn({'x-ratelimit-limit-tokens': '8000', 'x-ratelimit-remaining-tokens': '1500'})
     assert two.turn('A', 1000) == 0
-    assert 3 < two.turn('B', 1000) < 4 and 3 < two.turn('A', 1000) < 4, 'tokens spent twice'
+    assert two.turn('B', 1000) == two.turn('A', 1000) == 3.75, 'tokens spent twice'
+    now[0] += 3
+    assert two.turn('B', 1000) == 0.75, 'tokens come back with the time'
+    now[0] -= 3
     two.learn({'x-ratelimit-limit-tokens': '8000', 'x-ratelimit-remaining-tokens': '1500'})
-    assert 3 < two.turn('B', 1000) < 4, 'the call of A is on its way and not in this number'
+    assert two.turn('B', 1000) == 3.75, 'the call of A is on its way and not in this number'
     two.landed('A')
     two.learn({'x-ratelimit-limit-tokens': '8000', 'x-ratelimit-remaining-tokens': '1500'})
     assert two.turn('A', 1000) > 0 and two.turn('B', 1000) == 0, 'the team that has waited longer goes first'

@@ -7,7 +7,7 @@ import math, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from builder import AT_PLOT, AT_YARD                                                    # noqa: E402
-from cns_client import join                                                             # noqa: E402
+from cns_client import join, run                                                        # noqa: E402
 from cns_schema import CRIME, MATERIALS, VANS, cost, kind                               # noqa: E402
 
 OUT = ('dead', 'escaped', 'arrested')
@@ -138,4 +138,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run(main)
